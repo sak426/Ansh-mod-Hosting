@@ -6,14 +6,14 @@ import { getStorage } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-
 // Locked Super Admin Email
 export const ADMIN_EMAIL = "sakharepurva83@gmail.com";
 
-// Niche apna Firebase Config paste karna (Firebase Console -> Project Settings -> Your Apps)
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT_ID.appspot.com",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyDKsENcCgp_vwW_dS23nbDLeFTEerRztjI",
+  authDomain: "ansh-host.firebaseapp.com",
+  projectId: "ansh-host",
+  storageBucket: "ansh-host.firebasestorage.app",
+  messagingSenderId: "253833479695",
+  appId: "1:253833479695:web:8f69889b0d9df2e4a6457a",
+  measurementId: "G-X42Y9N9JKH"
 };
 
 const app = initializeApp(firebaseConfig);
