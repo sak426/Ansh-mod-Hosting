@@ -1,1 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login &amp; Sign Up — Ansh Host</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-page="login">
+  <!-- Top Bar -->
+  <nav class="navbar">
+    <a href="index.html" class="nav-brand">
+      <div class="brand-icon"></div>
+      <div class="brand-text">
+        <h1>ANSH HOST</h1>
+        <span>Mods &amp; Plugins</span>
+      </div>
+    </a>
 
+    <div class="nav-actions">
+      <a href="index.html" class="btn btn-ghost">← Back to Home</a>
+    </div>
+  </nav>
+
+  <!-- Centered Auth Card -->
+  <main class="auth-wrapper">
+    <div class="auth-card">
+      <!-- Left Visual Panel (Isometric Server Rack + Grass Block) -->
+      <div class="auth-visual">
+        <div style="display: flex; justify-content: center; margin-bottom: 0.5rem;">
+          <svg viewBox="0 0 420 280" fill="none" xmlns="http://www.w3.org/2000/svg" style="width: 100%; max-width: 320px; height: auto;">
+            <ellipse cx="210" cy="230" rx="135" ry="34" fill="url(#authGlow)" opacity="0.35"/>
+
+            <!-- Floating Bar Chart -->
+            <g transform="translate(26, 62)">
+              <rect x="0" y="28" width="7" height="18" rx="2" fill="#06B6D4"/>
+              <rect x="11" y="20" width="7" height="26" rx="2" fill="#38BDF8"/>
+              <rect x="22" y="12" width="7" height="34" rx="2" fill="#6366F1"/>
+              <rect x="33" y="4" width="7" height="42" rx="2" fill="#8B5CF6"/>
+              <path d="M20 52 V74 H88" stroke="#6366F1" stroke-width="1.5" stroke-dasharray="3 3"/>
+            </g>
+
+            <!-- Isometric Server Rack -->
+            <g transform="translate(128, 34)">
+              <polygon points="75,0 146,37 75,74 4,37" fill="#1E293B" stroke="#475569" stroke-width="1.5"/>
+              <polygon points="4,37 75,74 75,204 4,167" fill="#0F172A" stroke="#334155" stroke-width="1.5"/>
+              <polygon points="75,74 146,37 146,167 75,204" fill="#172033" stroke="#334155" stroke-width="1.5"/>
+
+              <polygon points="14,58 65,85 65,98 14,71" fill="#0D2235" stroke="#06B6D4" stroke-width="1"/>
+              <polygon points="14,84 65,111 65,124 14,97" fill="#0D2235" stroke="#06B6D4" stroke-width="1"/>
+              <polygon points="14,110 65,137 65,150 14,123" fill="#0D2235" stroke="#06B6D4" stroke-width="1"/>
+              <polygon points="14,136 65,163 65,176 14,149" fill="#0D2235" stroke="#06B6D4" stroke-width="1"/>
+
+              <circle cx="56" cy="87" r="2.2" fill="#38BDF8"/>
+              <circle cx="56" cy="113" r="2.2" fill="#38BDF8"/>
+              <circle cx="56" cy="139" r="2.2" fill="#10B981"/>
+              <circle cx="56" cy="165" r="2.2" fill="#8B5CF6"/>
+            </g>
+
+            <!-- Minecraft Grass Block (Bottom Right) -->
+            <g transform="translate(244, 158)">
+              <polygon points="42,0 84,21 42,42 0,21" fill="#4ADE80" stroke="#16A34A" stroke-width="1.2"/>
+              <polygon points="0,21 42,42 42,84 0,63" fill="#78350F" stroke="#451A03" stroke-width="1.2"/>
+              <polygon points="0,21 42,42 42,52 0,31" fill="#22C55E"/>
+              <polygon points="42,42 84,21 84,63 42,84" fill="#5C280B" stroke="#451A03" stroke-width="1.2"/>
+              <polygon points="42,42 84,21 84,31 42,52" fill="#16A34A"/>
+            </g>
+
+            <!-- Callout Pills -->
+            <g transform="translate(284, 30)">
+              <rect width="114" height="26" rx="7" fill="#111827" stroke="#334155"/>
+              <circle cx="14" cy="13" r="3.5" fill="#10B981"/>
+              <text x="25" y="17" fill="#F8FAFC" font-family="Inter, sans-serif" font-size="11" font-weight="600">Status: Online</text>
+            </g>
+
+            <g transform="translate(298, 98)">
+              <rect width="88" height="25" rx="7" fill="#111827" stroke="#06B6D4" stroke-opacity="0.6"/>
+              <text x="14" y="16.5" fill="#38BDF8" font-family="Inter, sans-serif" font-size="11" font-weight="600">Paper 1.21</text>
+            </g>
+
+            <g transform="translate(24, 178)">
+              <rect width="76" height="25" rx="7" fill="#111827" stroke="#8B5CF6" stroke-opacity="0.6"/>
+              <text x="19" y="16.5" fill="#C4B5FD" font-family="Inter, sans-serif" font-size="11" font-weight="600">Fabric</text>
+            </g>
+
+            <defs>
+              <radialGradient id="authGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(210 230) scale(135 34)">
+                <stop stop-color="#06B6D4"/>
+                <stop offset="1" stop-color="#0B0F19" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+          </svg>
+        </div>
+
+        <h2>Access Mods &amp; Plugins</h2>
+        <p>Your destination for high-performance Minecraft server resources on Ansh Host.</p>
+
+        <ul class="auth-features">
+          <li><span>✓</span> Free &amp; Paid Resources — Curated mods and plugins</li>
+          <li><span>✓</span> Minecraft 1.21 – 1.21.11 Support</li>
+          <li><span>✓</span> Instant .JAR Downloads straight to your server</li>
+        </ul>
+      </div>
+
+      <!-- Right Auth Form Panel -->
+      <div class="auth-form-panel">
+        <!-- Segmented Tab Switcher -->
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" id="tab-login">Login</button>
+          <button type="button" class="auth-tab" id="tab-signup">Sign Up</button>
+        </div>
+
+        <!-- Google Sign-In -->
+        <button type="button" id="google-auth-btn" class="btn btn-outline btn-full" style="padding: 0.72rem 1rem;">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.86-3c-1.08.72-2.45 1.16-3.42 1.16-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+          </svg>
+          Continue with Google
+        </button>
+
+        <div class="divider">or continue with email</div>
+
+        <!-- Email / Password Form -->
+        <form id="auth-form">
+          <div class="form-group hidden" id="name-group">
+            <label for="auth-name">Username</label>
+            <input
+              type="text"
+              id="auth-name"
+              class="input"
+              placeholder="Enter your Minecraft / display name"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="auth-email">Email Address</label>
+            <input
+              type="email"
+              id="auth-email"
+              class="input"
+              placeholder="Enter your email address"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="auth-password">Password</label>
+            <div style="position: relative;">
+              <input
+                type="password"
+                id="auth-password"
+                class="input"
+                placeholder="••••••••••••"
+                minlength="6"
+                required
+                style="padding-right: 2.6rem;"
+              />
+              <button
+                type="button"
+                id="toggle-password"
+                aria-label="Toggle password visibility"
+                style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: var(--text-muted); cursor: pointer; font-size: 0.95rem;"
+              >👁</button>
+            </div>
+          </div>
+
+          <div id="auth-options-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; font-size: 0.84rem;">
+            <label class="checkbox-item" style="font-size: 0.84rem; color: var(--text-muted);">
+              <input type="checkbox" id="remember-me" checked /> Remember me
+            </label>
+            <button
+              type="button"
+              id="forgot-password-btn"
+              style="background: transparent; border: none; color: var(--cyan-bright); cursor: pointer; font-size: 0.84rem; font-family: inherit;"
+            >Forgot password?</button>
+          </div>
+
+          <div id="auth-message" style="font-size: 0.84rem; margin-bottom: 1rem; min-height: 1.2rem;"></div>
+
+          <button type="submit" id="auth-submit-btn" class="btn btn-gradient btn-full" style="padding: 0.78rem;">
+            Sign In →
+          </button>
+        </form>
+
+        <p style="text-align: center; font-size: 0.84rem; color: var(--text-muted); margin-top: 1.25rem;">
+          <span id="auth-switch-text">New here?</span>
+          <a href="#" id="auth-switch-link" style="color: var(--cyan-bright); font-weight: 600; margin-left: 4px;">Create a free account</a>
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
