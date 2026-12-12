@@ -27,7 +27,6 @@ import {
   getDownloadURL
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
-// Global State
 let currentUser = null;
 let currentUserData = null;
 let allResources = [];
@@ -40,7 +39,6 @@ let siteSettings = {
 
 const page = document.body.dataset.page || "home";
 
-// Toast Helper
 function showToast(message) {
   const toast = document.getElementById("toast");
   if (!toast) return;
@@ -50,7 +48,6 @@ function showToast(message) {
   window._toastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
 }
 
-// Escape HTML to prevent XSS
 function escapeHtml(str = "") {
   return String(str)
     .replace(/&/g, "&amp;")
@@ -59,12 +56,10 @@ function escapeHtml(str = "") {
     .replace(/"/g, "&quot;");
 }
 
-// Check if current user is Super Admin
 function isAdmin(user = currentUser) {
   return Boolean(user && user.email && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
 }
 
-// Load Site Settings
 async function loadSiteSettings() {
   try {
     const snap = await getDoc(doc(db, "settings", "site"));
@@ -76,7 +71,6 @@ async function loadSiteSettings() {
   }
 }
 
-// Ensure user document exists in Firestore
 async function syncUserProfile(user, displayName = "") {
   if (!user) return null;
   const userRef = doc(db, "users", user.uid);
@@ -97,7 +91,6 @@ async function syncUserProfile(user, displayName = "") {
   return snap.data();
 }
 
-// Update Navbar Auth Actions
 function renderNavbarAuth() {
   const container = document.getElementById("nav-auth-actions");
   if (!container) return;
@@ -131,7 +124,6 @@ function renderNavbarAuth() {
   });
 }
 
-// Fetch All Resources from Firestore
 async function loadResources() {
   try {
     const q = query(collection(db, "resources"), orderBy("createdAt", "desc"));
@@ -143,7 +135,6 @@ async function loadResources() {
   }
 }
 
-// Handle Resource Download
 window.handleResourceDownload = async function (resourceId) {
   const item = allResources.find((r) => r.id === resourceId);
   if (!item) return;
@@ -188,7 +179,6 @@ window.handleResourceDownload = async function (resourceId) {
   showToast(`Downloading ${item.title}...`);
 };
 
-// Build Resource Card HTML
 function createResourceCardHTML(item) {
   const thumb =
     item.thumbnailUrl ||
@@ -243,9 +233,6 @@ function createResourceCardHTML(item) {
   `;
 }
 
-// ==========================================
-// 1. HOME PAGE LOGIC
-// ==========================================
 function initHomePage() {
   const grid = document.getElementById("home-resources-grid");
   const pillsContainer = document.getElementById("home-filter-pills");
@@ -287,9 +274,6 @@ function initHomePage() {
   renderHomeGrid();
 }
 
-// ==========================================
-// 2. MODS & PLUGINS CATALOG LOGIC
-// ==========================================
 function initCatalogPage(resourceType) {
   const grid = document.getElementById("catalog-resources-grid");
   const countEl = document.getElementById("catalog-count");
@@ -388,9 +372,6 @@ function initCatalogPage(resourceType) {
   renderCatalog();
 }
 
-// ==========================================
-// 3. LOGIN / SIGN UP PAGE LOGIC
-// ==========================================
 function initLoginPage() {
   const tabLogin = document.getElementById("tab-login");
   const tabSignup = document.getElementById("tab-signup");
@@ -511,9 +492,6 @@ function initLoginPage() {
   setMode(mode);
 }
 
-// ==========================================
-// 4. ADMIN PANEL LOGIC (Locked to sakharepurva83@gmail.com)
-// ==========================================
 function compressImageToDataUrl(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -554,7 +532,6 @@ async function initAdminPage() {
   lockScreen?.classList.add("hidden");
   dashboard?.classList.remove("hidden");
 
-  // Sidebar Tabs
   const navBtns = document.querySelectorAll("[data-admin-tab]");
   const panels = document.querySelectorAll(".admin-tab-panel");
   const pageTitle = document.getElementById("admin-page-title");
@@ -575,36 +552,35 @@ async function initAdminPage() {
     });
   });
 
-  // Logout
   document.getElementById("admin-logout-btn")?.addEventListener("click", async () => {
     await signOut(auth);
     window.location.href = "index.html";
   });
 
-  // Form Toggles & Chips
   let uploadType = "mod";
   let uploadPricing = "free";
   const selectedVersions = new Set();
 
-  document.querySelectorAll("#upload-type-toggle .pill").forEach((btn) => {
+  document.querySelectorAll("#upload-type-toggle .pill, #upload-type-toggle button").forEach((btn) => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll("#upload-type-toggle .pill").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll("#upload-type-toggle .pill, #upload-type-toggle button").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
-      uploadType = btn.dataset.value || "mod";
+      uploadType = (btn.dataset.value || btn.dataset.type || btn.textContent || "mod").trim().toLowerCase();
     });
   });
 
-  document.querySelectorAll("#upload-pricing-toggle .pill").forEach((btn) => {
+  document.querySelectorAll("#upload-pricing-toggle .pill, #upload-pricing-toggle button").forEach((btn) => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll("#upload-pricing-toggle .pill").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll("#upload-pricing-toggle .pill, #upload-pricing-toggle button").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
-      uploadPricing = btn.dataset.value || "free";
+      uploadPricing = (btn.dataset.value || btn.dataset.pricing || btn.textContent || "free").trim().toLowerCase();
     });
   });
 
-  document.querySelectorAll("#admin-version-chips .chip, #admin-version-chips .pill").forEach((chip) => {
-    chip.addEventListener("click", () => {
-      const val = chip.dataset.version || chip.dataset.value || chip.textContent.trim();
+  document.querySelectorAll("#admin-version-chips .chip, #admin-version-chips .pill, #admin-version-chips button").forEach((chip) => {
+    chip.addEventListener("click", (e) => {
+      e.preventDefault();
+      const val = (chip.dataset.version || chip.dataset.value || chip.textContent || "").trim();
       if (!val) return;
       if (selectedVersions.has(val)) {
         selectedVersions.delete(val);
@@ -616,7 +592,13 @@ async function initAdminPage() {
     });
   });
 
-  // Render Uploads Table / List
+  function getSelectedSoftware() {
+    const checked = Array.from(document.querySelectorAll("#admin-software-checks input:checked")).map((i) => i.value.trim());
+    const activeBtns = Array.from(document.querySelectorAll("#admin-software-checks .pill.active, #admin-software-checks .chip.active, #admin-software-checks button.active"))
+      .map((b) => (b.dataset.value || b.dataset.software || b.textContent || "").trim());
+    return Array.from(new Set([...checked, ...activeBtns].filter(Boolean)));
+  }
+
   function renderUploadsList() {
     const container = document.getElementById("admin-uploads-list");
     if (!container) return;
@@ -655,7 +637,6 @@ async function initAdminPage() {
     });
   }
 
-  // Publish Resource Form
   const uploadForm = document.getElementById("admin-upload-form");
   uploadForm?.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -667,10 +648,7 @@ async function initAdminPage() {
     const fileInput = document.getElementById("resource-file");
     const thumbInput = document.getElementById("resource-thumbnail");
     const submitBtn = uploadForm.querySelector("button[type='submit']");
-
-    const software = Array.from(document.querySelectorAll("#admin-software-checks input:checked")).map(
-      (i) => i.value
-    );
+    const software = getSelectedSoftware();
 
     if (!title || !description) {
       showToast("Please enter title and description.");
@@ -715,7 +693,7 @@ async function initAdminPage() {
       uploadForm.reset();
       selectedVersions.clear();
       document
-        .querySelectorAll("#admin-version-chips .chip.active, #admin-version-chips .pill.active")
+        .querySelectorAll("#admin-version-chips .chip.active, #admin-version-chips .pill.active, #admin-version-chips button.active, #admin-software-checks button.active")
         .forEach((c) => c.classList.remove("active"));
 
       renderUploadsList();
@@ -728,7 +706,6 @@ async function initAdminPage() {
     }
   });
 
-  // Users Management
   async function loadAndRenderUsers() {
     const listEl = document.getElementById("admin-users-list");
     if (!listEl) return;
@@ -791,7 +768,6 @@ async function initAdminPage() {
     });
   }
 
-  // Site Settings Form
   const allowSignupsEl = document.getElementById("setting-allow-signups");
   const maintenanceEl = document.getElementById("setting-maintenance-mode");
   const autoLockPaidEl = document.getElementById("setting-auto-lock-paid");
@@ -820,9 +796,6 @@ async function initAdminPage() {
   loadAndRenderUsers();
 }
 
-// ==========================================
-// MAIN ENTRY POINT
-// ==========================================
 onAuthStateChanged(auth, async (user) => {
   currentUser = user;
   await loadSiteSettings();
