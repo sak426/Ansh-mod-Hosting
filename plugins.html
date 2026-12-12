@@ -1,1 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minecraft Plugins — Ansh Host</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-page="plugins">
+  <!-- Navbar -->
+  <nav class="navbar">
+    <a href="index.html" class="nav-brand">
+      <div class="brand-icon"></div>
+      <div class="brand-text">
+        <h1>ANSH HOST</h1>
+        <span>Mods &amp; Plugins</span>
+      </div>
+    </a>
 
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="mods.html">Mods</a>
+      <a href="plugins.html" class="active">Plugins</a>
+    </div>
+
+    <div class="nav-actions" id="nav-auth-actions">
+      <a href="login.html" class="btn btn-ghost">Login</a>
+      <a href="login.html?mode=signup" class="btn btn-gradient">Sign Up</a>
+    </div>
+  </nav>
+
+  <!-- Main Catalog -->
+  <main class="container">
+    <div class="catalog-header">
+      <div>
+        <div class="hero-badge" style="margin-bottom: 0.65rem;">Catalog</div>
+        <h2 style="font-family: 'Space Grotesk', sans-serif; font-size: 2.2rem;">Minecraft Plugins</h2>
+        <p style="color: var(--text-muted); margin-top: 0.25rem;">
+          Discover free &amp; paid Paper, Spigot, Purpur, Velocity, and Folia plugins for 1.21 – 1.21.11.
+        </p>
+      </div>
+
+      <div class="catalog-controls">
+        <input
+          type="text"
+          id="catalog-search"
+          class="input"
+          placeholder="Search plugins..."
+          style="width: 240px;"
+        />
+        <select id="catalog-sort" class="select" style="width: 185px;">
+          <option value="newest">Sort: Newest</option>
+          <option value="downloads">Sort: Most Downloaded</option>
+          <option value="title">Sort: A – Z</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="catalog-layout">
+      <!-- Filter Sidebar -->
+      <aside class="filter-sidebar">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+          <h3 style="font-family: 'Space Grotesk', sans-serif; font-size: 1.1rem;">Filters</h3>
+          <button id="clear-filters-btn" class="btn btn-ghost btn-sm" style="padding: 0.2rem 0.5rem;">Clear All</button>
+        </div>
+
+        <!-- Pricing -->
+        <div class="filter-group">
+          <h4>Pricing</h4>
+          <div class="pill-group" id="pricing-filter-pills" style="width: 100%; justify-content: space-between;">
+            <button class="pill active" data-pricing="all">All</button>
+            <button class="pill" data-pricing="free">Free</button>
+            <button class="pill" data-pricing="paid">Paid</button>
+          </div>
+        </div>
+
+        <!-- Server Software -->
+        <div class="filter-group">
+          <h4>Server Software</h4>
+          <div class="checkbox-list" id="software-filters">
+            <label class="checkbox-item"><input type="checkbox" value="Paper" /> Paper</label>
+            <label class="checkbox-item"><input type="checkbox" value="Spigot" /> Spigot</label>
+            <label class="checkbox-item"><input type="checkbox" value="Purpur" /> Purpur</label>
+            <label class="checkbox-item"><input type="checkbox" value="Velocity / Bungee" /> Velocity / Bungee</label>
+            <label class="checkbox-item"><input type="checkbox" value="Folia" /> Folia</label>
+          </div>
+        </div>
+
+        <!-- Minecraft Version (1.21 to 1.21.11) -->
+        <div class="filter-group">
+          <h4>Minecraft Version</h4>
+          <div class="checkbox-list" id="version-filters">
+            <label class="checkbox-item"><input type="checkbox" value="1.21.11" /> 1.21.11</label>
+            <label class="checkbox-item"><input type="checkbox" value="1.21.10" /> 1.21.10</label>
+            <label class="checkbox-item"><input type="checkbox" value="1.21.9" /> 1.21.9</label>
+            <label class="checkbox-item"><input type="checkbox" value="1.21.8" /> 1.21.8</label>
+            <label class="checkbox-item"><input type="checkbox" value="1.21.7" /> 1.21.7</label>
+            <label class="checkbox-item"><input type="checkbox" value="1.21.6" /> 1.21.6</label>
+            <label class="checkbox-item"><input type="checkbox" value="1.21.5" /> 1.21.5</label>
+            <label class="checkbox-item"><input type="checkbox" value="1.21.4" /> 1.21.4</label>
+            <label class="checkbox-item"><input type="checkbox" value="1.21.3" /> 1.21.3</label>
+            <label class="checkbox-item"><input type="checkbox" value="1.21.2" /> 1.21.2</label>
+            <label class="checkbox-item"><input type="checkbox" value="1.21.1" /> 1.21.1</label>
+            <label class="checkbox-item"><input type="checkbox" value="1.21" /> 1.21</label>
+          </div>
+        </div>
+
+        <!-- Category -->
+        <div class="filter-group">
+          <h4>Category</h4>
+          <div class="checkbox-list" id="category-filters">
+            <label class="checkbox-item"><input type="checkbox" value="Anti-Cheat & Security" /> Anti-Cheat &amp; Security</label>
+            <label class="checkbox-item"><input type="checkbox" value="Economy & Shops" /> Economy &amp; Shops</label>
+            <label class="checkbox-item"><input type="checkbox" value="Administration & Mod" /> Administration &amp; Mod</label>
+            <label class="checkbox-item"><input type="checkbox" value="Chat & TAB Formatting" /> Chat &amp; TAB Formatting</label>
+            <label class="checkbox-item"><input type="checkbox" value="Custom Items & Skills" /> Custom Items &amp; Skills</label>
+            <label class="checkbox-item"><input type="checkbox" value="World & Land Protection" /> World &amp; Land Protection</label>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Plugins Grid (Empty by Default) -->
+      <section>
+        <div style="margin-bottom: 1rem; font-size: 0.85rem; color: var(--text-muted);" id="catalog-count">
+          Showing 0 plugins
+        </div>
+
+        <div class="cards-grid" id="catalog-resources-grid">
+          <div class="empty-state">
+            <div class="empty-state-icon">🔌</div>
+            <h4>No Plugins Uploaded Yet</h4>
+            <p>Uploaded plugins will appear here once published from the Admin Panel.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
