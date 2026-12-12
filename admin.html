@@ -1,1 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel — Ansh Host</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* Toggle Switch for Site Settings */
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.9rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .switch-row:last-of-type {
+      border-bottom: none;
+    }
+    .switch-row strong {
+      display: block;
+      font-size: 0.92rem;
+    }
+    .switch-row span {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .toggle-switch {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 25px;
+      flex-shrink: 0;
+    }
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .toggle-slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: var(--bg-input);
+      border: 1px solid var(--border-light);
+      border-radius: 999px;
+      transition: 0.2s;
+    }
+    .toggle-slider::before {
+      content: "";
+      position: absolute;
+      height: 17px;
+      width: 17px;
+      left: 3px;
+      bottom: 3px;
+      background: #CBD5E1;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+    .toggle-switch input:checked + .toggle-slider {
+      background: var(--cyan);
+      border-color: var(--cyan);
+    }
+    .toggle-switch input:checked + .toggle-slider::before {
+      transform: translateX(21px);
+      background: #041019;
+    }
+    .role-switcher {
+      display: inline-flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .role-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 0.3rem 0.65rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .role-btn.active-free {
+      background: rgba(16, 185, 129, 0.2);
+      color: #34D399;
+    }
+    .role-btn.active-paid {
+      background: linear-gradient(135deg, #06B6D4, #8B5CF6);
+      color: #FFFFFF;
+    }
+    .lock-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .lock-card {
+      max-width: 440px;
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2.25rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body data-page="admin">
 
+  <!-- Access Verification / Lock Screen (Visible until sakharepurva83@gmail.com is verified) -->
+  <div id="admin-lock-screen" class="lock-screen">
+    <div class="lock-card">
+      <div style="font-size: 2.6rem; margin-bottom: 0.75rem;">🔒</div>
+      <h2 style="font-family: 'Space Grotesk', sans-serif; margin-bottom: 0.5rem;">Admin Access Required</h2>
+      <p id="admin-lock-message" style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">
+        Verifying your admin session... Only <strong>sakharepurva83@gmail.com</strong> can access this panel.
+      </p>
+      <div style="display: flex; gap: 0.75rem; justify-content: center;">
+        <a href="login.html" class="btn btn-gradient">Login as Admin</a>
+        <a href="index.html" class="btn btn-outline">Back to Site</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Admin Dashboard (Hidden until verified) -->
+  <div id="admin-dashboard" class="admin-layout hidden">
+    <!-- Left Sidebar -->
+    <aside class="admin-sidebar">
+      <div>
+        <a href="index.html" class="nav-brand" style="padding: 0 0.5rem;">
+          <div class="brand-icon"></div>
+          <div class="brand-text">
+            <h1>ADMIN PANEL</h1>
+            <span>Ansh Host</span>
+          </div>
+        </a>
+
+        <nav class="admin-nav">
+          <button type="button" class="admin-nav-btn active" data-admin-tab="upload">
+            ⬆ Upload Resource
+          </button>
+          <button type="button" class="admin-nav-btn" data-admin-tab="uploads">
+            📦 My Uploads (<span id="sidebar-uploads-count">0</span>)
+          </button>
+          <button type="button" class="admin-nav-btn" data-admin-tab="users">
+            👥 User Management
+          </button>
+          <button type="button" class="admin-nav-btn" data-admin-tab="settings">
+            ⚙ Site Settings
+          </button>
+          <a href="index.html" class="admin-nav-btn">
+            ↗ View Live Site
+          </a>
+        </nav>
+      </div>
+
+      <div class="admin-profile">
+        <strong>Super Admin</strong>
+        <div style="color: var(--text-muted); word-break: break-all; margin: 2px 0 4px;" id="admin-email-display">
+          sakharepurva83@gmail.com
+        </div>
+        <div class="verified">● Verified Admin</div>
+        <button type="button" id="admin-logout-btn" class="btn btn-outline btn-sm btn-full" style="margin-top: 0.75rem;">
+          Logout
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="admin-main">
+      <!-- Top Header -->
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.75rem;">
+        <div>
+          <div style="font-size: 0.8rem; color: var(--text-muted);">Dashboard / Admin Panel</div>
+          <h2 id="admin-page-title" style="font-family: 'Space Grotesk', sans-serif; font-size: 1.75rem;">
+            Resource Management &amp; Controls
+          </h2>
+        </div>
+        <a href="index.html" class="btn btn-outline btn-sm">View Live Site ↗</a>
+      </div>
+
+      <!-- TAB 1: UPLOAD RESOURCE -->
+      <section id="tab-upload" class="admin-tab-panel">
+        <div class="admin-grid">
+          <!-- Upload Form Card -->
+          <div class="panel-card">
+            <h3>Upload Mod / Plugin</h3>
+
+            <form id="upload-resource-form">
+              <!-- Resource Type & Pricing Toggles -->
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.15rem;">
+                <div>
+                  <label style="display: block; font-size: 0.84rem; color: var(--text-muted); margin-bottom: 0.45rem;">Resource Type</label>
+                  <div class="pill-group" id="upload-type-toggle" style="width: 100%; display: grid; grid-template-columns: 1fr 1fr;">
+                    <button type="button" class="pill active" data-value="mod">Mod</button>
+                    <button type="button" class="pill" data-value="plugin">Plugin</button>
+                  </div>
+                </div>
+
+                <div>
+                  <label style="display: block; font-size: 0.84rem; color: var(--text-muted); margin-bottom: 0.45rem;">Pricing</label>
+                  <div class="pill-group" id="upload-pricing-toggle" style="width: 100%; display: grid; grid-template-columns: 1fr 1fr;">
+                    <button type="button" class="pill active" data-value="free">Free</button>
+                    <button type="button" class="pill" data-value="paid">Paid</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Title -->
+              <div class="form-group">
+                <label for="res-title">Resource Title</label>
+                <input type="text" id="res-title" class="input" placeholder="e.g. Ultra Optimization Mod or Anti-Cheat Pro" required />
+              </div>
+
+              <!-- Description -->
+              <div class="form-group">
+                <label for="res-desc">Description</label>
+                <textarea id="res-desc" class="textarea" placeholder="Describe features, installation steps, and dependencies..." required></textarea>
+              </div>
+
+              <!-- Thumbnail & File Upload Zones -->
+              <div class="upload-zones">
+                <label class="upload-box" for="res-thumb-file">
+                  <div style="font-size: 1.5rem;">🖼</div>
+                  <strong style="font-size: 0.88rem;">Upload Thumbnail Image</strong>
+                  <p id="thumb-file-label">Click to select PNG/JPG</p>
+                  <input type="file" id="res-thumb-file" accept="image/*" class="hidden" />
+                </label>
+
+                <label class="upload-box" for="res-jar-file">
+                  <div style="font-size: 1.5rem;">📄</div>
+                  <strong style="font-size: 0.88rem;">Upload .JAR / .ZIP File</strong>
+                  <p id="jar-file-label">Click to select file (or paste link below)</p>
+                  <input type="file" id="res-jar-file" accept=".jar,.zip" class="hidden" />
+                </label>
+              </div>
+
+              <!-- Optional Direct Download Link (Useful for large .JAR files) -->
+              <div class="form-group">
+                <label for="res-download-url">Direct Download URL (Optional — use if file is hosted on MediaFire / GitHub / Drive)</label>
+                <input type="url" id="res-download-url" class="input" placeholder="https://example.com/your-mod.jar" />
+              </div>
+
+              <!-- Minecraft Version (1.21 to 1.21.11) -->
+              <div class="form-group">
+                <label>Minecraft Version (1.21 – 1.21.11)</label>
+                <div class="chip-grid" id="admin-version-chips">
+                  <button type="button" class="chip-toggle selected" data-chip="1.21">1.21</button>
+                  <button type="button" class="chip-toggle" data-chip="1.21.1">1.21.1</button>
+                  <button type="button" class="chip-toggle" data-chip="1.21.2">1.21.2</button>
+                  <button type="button" class="chip-toggle" data-chip="1.21.3">1.21.3</button>
+                  <button type="button" class="chip-toggle" data-chip="1.21.4">1.21.4</button>
+                  <button type="button" class="chip-toggle" data-chip="1.21.5">1.21.5</button>
+                  <button type="button" class="chip-toggle" data-chip="1.21.6">1.21.6</button>
+                  <button type="button" class="chip-toggle" data-chip="1.21.7">1.21.7</button>
+                  <button type="button" class="chip-toggle" data-chip="1.21.8">1.21.8</button>
+                  <button type="button" class="chip-toggle" data-chip="1.21.9">1.21.9</button>
+                  <button type="button" class="chip-toggle" data-chip="1.21.10">1.21.10</button>
+                  <button type="button" class="chip-toggle" data-chip="1.21.11">1.21.11</button>
+                </div>
+              </div>
+
+              <!-- Software / Loader -->
+              <div class="form-group">
+                <label>Software / Loader</label>
+                <div class="chip-grid" id="admin-software-chips">
+                  <button type="button" class="chip-toggle selected" data-chip="Fabric">Fabric</button>
+                  <button type="button" class="chip-toggle" data-chip="Forge">Forge</button>
+                  <button type="button" class="chip-toggle" data-chip="NeoForge">NeoForge</button>
+                  <button type="button" class="chip-toggle" data-chip="Quilt">Quilt</button>
+                  <button type="button" class="chip-toggle" data-chip="Paper">Paper</button>
+                  <button type="button" class="chip-toggle" data-chip="Spigot">Spigot</button>
+                  <button type="button" class="chip-toggle" data-chip="Purpur">Purpur</button>
+                  <button type="button" class="chip-toggle" data-chip="Velocity / Bungee">Velocity / Bungee</button>
+                  <button type="button" class="chip-toggle" data-chip="Folia">Folia</button>
+                </div>
+              </div>
+
+              <!-- Category -->
+              <div class="form-group">
+                <label for="res-category">Category</label>
+                <select id="res-category" class="select" required>
+                  <option value="">Select category...</option>
+                  <optgroup label="Mod Categories">
+                    <option value="Optimization">Optimization</option>
+                    <option value="World Generation">World Generation</option>
+                    <option value="Combat & PvP">Combat &amp; PvP</option>
+                    <option value="Tech & Automation">Tech &amp; Automation</option>
+                    <option value="Utility">Utility</option>
+                    <option value="Magic & RPG">Magic &amp; RPG</option>
+                  </optgroup>
+                  <optgroup label="Plugin Categories">
+                    <option value="Anti-Cheat & Security">Anti-Cheat &amp; Security</option>
+                    <option value="Economy & Shops">Economy &amp; Shops</option>
+                    <option value="Administration & Mod">Administration &amp; Mod</option>
+                    <option value="Chat & TAB Formatting">Chat &amp; TAB Formatting</option>
+                    <option value="Custom Items & Skills">Custom Items &amp; Skills</option>
+                    <option value="World & Land Protection">World &amp; Land Protection</option>
+                  </optgroup>
+                </select>
+              </div>
+
+              <button type="submit" id="publish-resource-btn" class="btn btn-gradient btn-full" style="padding: 0.82rem;">
+                ⬆ Publish Resource
+              </button>
+            </form>
+          </div>
+
+          <!-- Right Column: Live Catalog Preview & Quick User Access -->
+          <div>
+            <div class="panel-card">
+              <h3>Live Catalog (<span id="live-catalog-count">0</span> Items)</h3>
+              <div id="admin-live-catalog-preview">
+                <div class="empty-state" style="padding: 2rem 1rem;">
+                  <div class="empty-state-icon">📦</div>
+                  <h4>No mods or plugins uploaded yet.</h4>
+                  <p>Items will appear here once published.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <h3>User Access Control</h3>
+              <input type="text" id="quick-user-search" class="input" placeholder="Search users by email..." style="margin-bottom: 1rem;" />
+              <div id="admin-quick-users-list">
+                <p style="color: var(--text-muted); font-size: 0.85rem; text-align: center; padding: 1rem 0;">
+                  No registered users yet.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: MY UPLOADS -->
+      <section id="tab-uploads" class="admin-tab-panel hidden">
+        <div class="panel-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <h3 style="margin-bottom: 0;">All Uploaded Mods &amp; Plugins</h3>
+            <span style="font-size: 0.84rem; color: var(--text-muted);" id="uploads-total-label">0 items</span>
+          </div>
+
+          <div style="overflow-x: auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Resource</th>
+                  <th>Type</th>
+                  <th>Pricing</th>
+                  <th>Versions</th>
+                  <th>Downloads</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-uploads-tbody">
+                <tr>
+                  <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+                    No resources uploaded yet. Go to "Upload Resource" to publish your first mod or plugin.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: USER MANAGEMENT -->
+      <section id="tab-users" class="admin-tab-panel hidden">
+        <div class="stats-row">
+          <div class="stat-box">
+            <span>Total Users</span>
+            <h4 id="stat-total-users">0</h4>
+          </div>
+          <div class="stat-box">
+            <span>Paid Users</span>
+            <h4 id="stat-paid-users">0</h4>
+          </div>
+          <div class="stat-box">
+            <span>Uploaded Resources</span>
+            <h4 id="stat-total-resources">0</h4>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h3>Registered Users Access Control</h3>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: space-between; margin-bottom: 1.25rem;">
+            <input type="text" id="users-table-search" class="input" placeholder="Search users by email..." style="max-width: 320px;" />
+            <div class="pill-group" id="users-tier-filter">
+              <button type="button" class="pill active" data-tier="all">All</button>
+              <button type="button" class="pill" data-tier="free">Free Users</button>
+              <button type="button" class="pill" data-tier="paid">Paid Users</button>
+            </div>
+          </div>
+
+          <div style="overflow-x: auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>User Email</th>
+                  <th>Account Type</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="admin-users-tbody">
+                <tr>
+                  <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+                    No users registered yet.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: SITE SETTINGS -->
+      <section id="tab-settings" class="admin-tab-panel hidden">
+        <div class="panel-card" style="max-width: 640px;">
+          <h3>Quick Site Settings</h3>
+
+          <div class="switch-row">
+            <div>
+              <strong>Allow New Signups</strong>
+              <span>Allow players to register new accounts on Ansh Host.</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="setting-allow-signups" checked />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="switch-row">
+            <div>
+              <strong>Maintenance Mode</strong>
+              <span>Temporarily pause downloads while updating resources.</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="setting-maintenance" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="switch-row">
+            <div>
+              <strong>Auto-Lock Paid Downloads</strong>
+              <span>Only Paid Users and Admin can download Paid mods &amp; plugins.</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="setting-lock-paid" checked />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="form-group" style="margin-top: 1.25rem;">
+            <label>Locked Admin Email (Read-Only)</label>
+            <input type="text" class="input" value="sakharepurva83@gmail.com" readonly style="opacity: 0.75; cursor: not-allowed;" />
+          </div>
+
+          <button type="button" id="save-settings-btn" class="btn btn-gradient">
+            Save Settings
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
