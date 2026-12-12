@@ -410,14 +410,14 @@ function initLoginPage() {
 
   function setMode(newMode) {
     mode = newMode;
-    tabLogin.classList.toggle("active", mode === "login");
-    tabSignup.classList.toggle("active", mode === "signup");
-    nameGroup.classList.toggle("hidden", mode === "login");
-    optionsRow.classList.toggle("hidden", mode === "signup");
-    submitBtn.textContent = mode === "login" ? "Sign In →" : "Create Free Account →";
-    switchText.textContent = mode === "login" ? "New here?" : "Already have an account?";
-    switchLink.textContent = mode === "login" ? "Create a free account" : "Sign In";
-    authMessage.textContent = "";
+    tabLogin?.classList.toggle("active", mode === "login");
+    tabSignup?.classList.toggle("active", mode === "signup");
+    nameGroup?.classList.toggle("hidden", mode === "login");
+    optionsRow?.classList.toggle("hidden", mode === "signup");
+    if (submitBtn) submitBtn.textContent = mode === "login" ? "Sign In →" : "Create Free Account →";
+    if (switchText) switchText.textContent = mode === "login" ? "New here?" : "Already have an account?";
+    if (switchLink) switchLink.textContent = mode === "login" ? "Create a free account" : "Sign In";
+    if (authMessage) authMessage.textContent = "";
   }
 
   tabLogin?.addEventListener("click", () => setMode("login"));
@@ -428,7 +428,9 @@ function initLoginPage() {
   });
 
   togglePass?.addEventListener("click", () => {
-    passInput.type = passInput.type === "password" ? "text" : "password";
+    if (passInput) {
+      passInput.type = passInput.type === "password" ? "text" : "password";
+    }
   });
 
   googleBtn?.addEventListener("click", async () => {
@@ -438,42 +440,52 @@ function initLoginPage() {
       showToast("Signed in with Google!");
       window.location.href = isAdmin(result.user) ? "admin.html" : "index.html";
     } catch (err) {
-      authMessage.style.color = "#FCA5A5";
-      authMessage.textContent = err.message;
+      if (authMessage) {
+        authMessage.style.color = "#FCA5A5";
+        authMessage.textContent = err.message;
+      }
     }
   });
 
   forgotBtn?.addEventListener("click", async () => {
-    const email = document.getElementById("auth-email").value.trim();
+    const email = document.getElementById("auth-email")?.value.trim() || "";
     if (!email) {
-      authMessage.style.color = "#FCA5A5";
-      authMessage.textContent = "Enter your email address first to reset password.";
+      if (authMessage) {
+        authMessage.style.color = "#FCA5A5";
+        authMessage.textContent = "Enter your email address first to reset password.";
+      }
       return;
     }
     try {
       await sendPasswordResetEmail(auth, email);
-      authMessage.style.color = "#34D399";
-      authMessage.textContent = "Password reset link sent to your email!";
+      if (authMessage) {
+        authMessage.style.color = "#34D399";
+        authMessage.textContent = "Password reset link sent to your email!";
+      }
     } catch (err) {
-      authMessage.style.color = "#FCA5A5";
-      authMessage.textContent = err.message;
+      if (authMessage) {
+        authMessage.style.color = "#FCA5A5";
+        authMessage.textContent = err.message;
+      }
     }
   });
 
   authForm?.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const email = document.getElementById("auth-email").value.trim();
-    const password = passInput.value;
-    const username = document.getElementById("auth-name").value.trim();
+    const email = document.getElementById("auth-email")?.value.trim() || "";
+    const password = passInput?.value || "";
+    const username = document.getElementById("auth-name")?.value.trim() || "";
 
     if (mode === "signup" && !siteSettings.allowSignups) {
-      authMessage.style.color = "#FCA5A5";
-      authMessage.textContent = "New signups are currently disabled by Admin.";
+      if (authMessage) {
+        authMessage.style.color = "#FCA5A5";
+        authMessage.textContent = "New signups are currently disabled by Admin.";
+      }
       return;
     }
 
-    submitBtn.disabled = true;
-    authMessage.textContent = "";
+    if (submitBtn) submitBtn.disabled = true;
+    if (authMessage) authMessage.textContent = "";
 
     try {
       let cred;
@@ -488,9 +500,11 @@ function initLoginPage() {
       }
       window.location.href = isAdmin(cred.user) ? "admin.html" : "index.html";
     } catch (err) {
-      authMessage.style.color = "#FCA5A5";
-      authMessage.textContent = err.message.replace("Firebase: ", "");
-      submitBtn.disabled = false;
+      if (authMessage) {
+        authMessage.style.color = "#FCA5A5";
+        authMessage.textContent = err.message.replace("Firebase: ", "");
+      }
+      if (submitBtn) submitBtn.disabled = false;
     }
   });
 
@@ -529,16 +543,16 @@ async function initAdminPage() {
   const dashboard = document.getElementById("admin-dashboard");
 
   if (!currentUser || !isAdmin()) {
-    dashboard.classList.add("hidden");
-    lockScreen.classList.remove("hidden");
-    if (currentUser && !isAdmin()) {
+    dashboard?.classList.add("hidden");
+    lockScreen?.classList.remove("hidden");
+    if (currentUser && !isAdmin() && lockMsg) {
       lockMsg.innerHTML = `Access denied for <strong>${escapeHtml(currentUser.email)}</strong>. Only <strong>${ADMIN_EMAIL}</strong> can open the Admin Panel.`;
     }
     return;
   }
 
-  lockScreen.classList.add("hidden");
-  dashboard.classList.remove("hidden");
+  lockScreen?.classList.add("hidden");
+  dashboard?.classList.remove("hidden");
 
   // Sidebar Tabs
   const navBtns = document.querySelectorAll("[data-admin-tab]");
@@ -570,12 +584,13 @@ async function initAdminPage() {
   // Form Toggles & Chips
   let uploadType = "mod";
   let uploadPricing = "free";
+  const selectedVersions = new Set();
 
   document.querySelectorAll("#upload-type-toggle .pill").forEach((btn) => {
     btn.addEventListener("click", () => {
       document.querySelectorAll("#upload-type-toggle .pill").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
-      uploadType = btn.dataset.value;
+      uploadType = btn.dataset.value || "mod";
     });
   });
 
@@ -583,8 +598,266 @@ async function initAdminPage() {
     btn.addEventListener("click", () => {
       document.querySelectorAll("#upload-pricing-toggle .pill").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
-      uploadPricing = btn.dataset.value;
+      uploadPricing = btn.dataset.value || "free";
     });
   });
 
-  document.querySelectorAll("#admin-v
+  document.querySelectorAll("#admin-version-chips .chip, #admin-version-chips .pill").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const val = chip.dataset.version || chip.dataset.value || chip.textContent.trim();
+      if (!val) return;
+      if (selectedVersions.has(val)) {
+        selectedVersions.delete(val);
+        chip.classList.remove("active");
+      } else {
+        selectedVersions.add(val);
+        chip.classList.add("active");
+      }
+    });
+  });
+
+  // Render Uploads Table / List
+  function renderUploadsList() {
+    const container = document.getElementById("admin-uploads-list");
+    if (!container) return;
+
+    if (allResources.length === 0) {
+      container.innerHTML = `<p class="muted">No resources uploaded yet.</p>`;
+      return;
+    }
+
+    container.innerHTML = allResources
+      .map(
+        (item) => `
+      <div class="admin-list-item">
+        <div>
+          <strong>${escapeHtml(item.title)}</strong>
+          <div class="card-meta">${escapeHtml((item.type || "mod").toUpperCase())} • ${escapeHtml((item.pricing || "free").toUpperCase())} • ⬇ ${item.downloads || 0}</div>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" data-delete-resource="${item.id}">Delete</button>
+      </div>
+    `
+      )
+      .join("");
+
+    container.querySelectorAll("[data-delete-resource]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const id = btn.dataset.deleteResource;
+        try {
+          await deleteDoc(doc(db, "resources", id));
+          allResources = allResources.filter((r) => r.id !== id);
+          renderUploadsList();
+          showToast("Resource deleted.");
+        } catch (err) {
+          showToast("Failed to delete: " + err.message);
+        }
+      });
+    });
+  }
+
+  // Publish Resource Form
+  const uploadForm = document.getElementById("admin-upload-form");
+  uploadForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const title = document.getElementById("resource-title")?.value.trim() || "";
+    const description = document.getElementById("resource-description")?.value.trim() || "";
+    const category = document.getElementById("resource-category")?.value || "General";
+    const downloadUrlInput = document.getElementById("resource-download-url")?.value.trim() || "";
+    const fileInput = document.getElementById("resource-file");
+    const thumbInput = document.getElementById("resource-thumbnail");
+    const submitBtn = uploadForm.querySelector("button[type='submit']");
+
+    const software = Array.from(document.querySelectorAll("#admin-software-checks input:checked")).map(
+      (i) => i.value
+    );
+
+    if (!title || !description) {
+      showToast("Please enter title and description.");
+      return;
+    }
+
+    if (submitBtn) submitBtn.disabled = true;
+    showToast("Publishing resource...");
+
+    try {
+      let downloadUrl = downloadUrlInput;
+      const jarFile = fileInput?.files?.[0];
+      if (jarFile) {
+        const storageRef = ref(storage, `resources/${Date.now()}_${jarFile.name}`);
+        await uploadBytes(storageRef, jarFile);
+        downloadUrl = await getDownloadURL(storageRef);
+      }
+
+      let thumbnailUrl = "";
+      const thumbFile = thumbInput?.files?.[0];
+      if (thumbFile) {
+        thumbnailUrl = await compressImageToDataUrl(thumbFile);
+      }
+
+      const newDoc = {
+        title,
+        description,
+        type: uploadType,
+        pricing: uploadPricing,
+        category,
+        software,
+        versions: Array.from(selectedVersions),
+        downloadUrl,
+        thumbnailUrl,
+        downloads: 0,
+        createdAt: serverTimestamp()
+      };
+
+      const docRef = await addDoc(collection(db, "resources"), newDoc);
+      allResources.unshift({ id: docRef.id, ...newDoc });
+
+      uploadForm.reset();
+      selectedVersions.clear();
+      document
+        .querySelectorAll("#admin-version-chips .chip.active, #admin-version-chips .pill.active")
+        .forEach((c) => c.classList.remove("active"));
+
+      renderUploadsList();
+      showToast("Resource published successfully!");
+    } catch (err) {
+      console.error("Upload failed:", err);
+      showToast("Error: " + err.message);
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  });
+
+  // Users Management
+  async function loadAndRenderUsers() {
+    const listEl = document.getElementById("admin-users-list");
+    if (!listEl) return;
+
+    try {
+      const snap = await getDocs(collection(db, "users"));
+      allUsers = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    } catch (err) {
+      console.warn("Users load failed:", err.message);
+      listEl.innerHTML = `<p class="muted">Could not load users.</p>`;
+      return;
+    }
+
+    if (allUsers.length === 0) {
+      listEl.innerHTML = `<p class="muted">No users found yet.</p>`;
+      return;
+    }
+
+    listEl.innerHTML = allUsers
+      .map((u) => {
+        const currentTier = u.tier || "free";
+        const currentStatus = u.status || "active";
+        return `
+        <div class="admin-list-item">
+          <div>
+            <strong>${escapeHtml(u.name || u.email)}</strong>
+            <div class="card-meta">${escapeHtml(u.email)} • Tier: ${escapeHtml(currentTier.toUpperCase())} • ${escapeHtml(currentStatus)}</div>
+          </div>
+          <div class="admin-actions">
+            <button type="button" class="btn btn-sm btn-outline" data-toggle-tier="${u.id}" data-tier="${currentTier}">
+              Set ${currentTier === "paid" ? "Free" : "Paid"}
+            </button>
+            <button type="button" class="btn btn-sm btn-outline" data-toggle-ban="${u.id}" data-status="${currentStatus}">
+              ${currentStatus === "banned" ? "Unban" : "Ban"}
+            </button>
+          </div>
+        </div>
+      `;
+      })
+      .join("");
+
+    listEl.querySelectorAll("[data-toggle-tier]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const uid = btn.dataset.toggleTier;
+        const nextTier = btn.dataset.tier === "paid" ? "free" : "paid";
+        await updateDoc(doc(db, "users", uid), { tier: nextTier });
+        showToast(`User tier set to ${nextTier.toUpperCase()}`);
+        loadAndRenderUsers();
+      });
+    });
+
+    listEl.querySelectorAll("[data-toggle-ban]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const uid = btn.dataset.toggleBan;
+        const nextStatus = btn.dataset.status === "banned" ? "active" : "banned";
+        await updateDoc(doc(db, "users", uid), { status: nextStatus });
+        showToast(`User status set to ${nextStatus}`);
+        loadAndRenderUsers();
+      });
+    });
+  }
+
+  // Site Settings Form
+  const allowSignupsEl = document.getElementById("setting-allow-signups");
+  const maintenanceEl = document.getElementById("setting-maintenance-mode");
+  const autoLockPaidEl = document.getElementById("setting-auto-lock-paid");
+
+  if (allowSignupsEl) allowSignupsEl.checked = Boolean(siteSettings.allowSignups);
+  if (maintenanceEl) maintenanceEl.checked = Boolean(siteSettings.maintenanceMode);
+  if (autoLockPaidEl) autoLockPaidEl.checked = Boolean(siteSettings.autoLockPaid);
+
+  document.getElementById("admin-settings-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const updated = {
+      allowSignups: Boolean(allowSignupsEl?.checked),
+      maintenanceMode: Boolean(maintenanceEl?.checked),
+      autoLockPaid: Boolean(autoLockPaidEl?.checked)
+    };
+    try {
+      await setDoc(doc(db, "settings", "site"), updated, { merge: true });
+      siteSettings = { ...siteSettings, ...updated };
+      showToast("Site settings saved!");
+    } catch (err) {
+      showToast("Failed to save settings: " + err.message);
+    }
+  });
+
+  renderUploadsList();
+  loadAndRenderUsers();
+}
+
+// ==========================================
+// MAIN ENTRY POINT
+// ==========================================
+onAuthStateChanged(auth, async (user) => {
+  currentUser = user;
+  await loadSiteSettings();
+
+  if (user) {
+    currentUserData = await syncUserProfile(user);
+  } else {
+    currentUserData = null;
+  }
+
+  if (siteSettings.maintenanceMode && !isAdmin() && page !== "admin") {
+    const mainEl = document.querySelector("main") || document.body;
+    mainEl.innerHTML = `
+      <div class="empty-state" style="padding: 64px 20px;">
+        <div class="empty-state-icon">🛠️</div>
+        <h4>Site Under Maintenance</h4>
+        <p>Ansh Host is temporarily undergoing maintenance. Please check back shortly.</p>
+      </div>
+    `;
+    renderNavbarAuth();
+    return;
+  }
+
+  renderNavbarAuth();
+  await loadResources();
+
+  if (page === "home") {
+    initHomePage();
+  } else if (page === "mods") {
+    initCatalogPage("mod");
+  } else if (page === "plugins") {
+    initCatalogPage("plugin");
+  } else if (page === "login") {
+    initLoginPage();
+  } else if (page === "admin") {
+    await initAdminPage();
+  }
+});
