@@ -3,12 +3,100 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ansh Host — Minecraft Free & Paid Mods and Plugins</title>
+  <title>Ansh Host — Minecraft Mods &amp; Plugins</title>
   <link rel="stylesheet" href="style.css" />
+  <style>
+    /* Fallback layout helpers so Home page always looks clean */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.9rem 5%;
+      background: rgba(10, 15, 28, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border, #1e293b);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+    }
+    .nav-links a {
+      color: var(--text-muted, #94a3b8);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--cyan, #38bdf8);
+    }
+    .nav-auth {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+    .hero {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 4rem 5% 2.5rem;
+      text-align: center;
+    }
+    .hero h2 {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      line-height: 1.15;
+      margin-bottom: 0.85rem;
+    }
+    .hero p {
+      max-width: 640px;
+      margin: 0 auto 1.75rem;
+      color: var(--text-muted, #94a3b8);
+      font-size: 1.02rem;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.85rem;
+    }
+    .catalog-section {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 1.5rem 5% 4rem;
+    }
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .resources-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.25rem;
+    }
+    .site-footer {
+      text-align: center;
+      padding: 2rem 5%;
+      border-top: 1px solid var(--border, #1e293b);
+      color: var(--text-muted, #94a3b8);
+      font-size: 0.88rem;
+    }
+  </style>
 </head>
 <body data-page="home">
-  <!-- Navbar -->
-  <nav class="navbar">
+
+  <!-- Top Navigation Bar -->
+  <header class="navbar">
     <a href="index.html" class="nav-brand">
       <div class="brand-icon"></div>
       <div class="brand-text">
@@ -17,155 +105,63 @@
       </div>
     </a>
 
-    <div class="nav-links">
+    <nav class="nav-links">
       <a href="index.html" class="active">Home</a>
       <a href="mods.html">Mods</a>
       <a href="plugins.html">Plugins</a>
-    </div>
+    </nav>
 
-    <div class="nav-actions" id="nav-auth-actions">
+    <div id="nav-auth-actions" class="nav-auth">
       <a href="login.html" class="btn btn-ghost">Login</a>
       <a href="login.html?mode=signup" class="btn btn-gradient">Sign Up</a>
     </div>
-  </nav>
+  </header>
 
   <!-- Main Content -->
-  <main class="container">
+  <main>
     <!-- Hero Section -->
     <section class="hero">
-      <div class="hero-content">
-        <div class="hero-badge">⚡ Mods &amp; Plugins for SMP Servers</div>
-        <h2>
-          Minecraft Free &amp; Paid
-          <span class="accent">Mods and Plugins</span>
-        </h2>
-        <p>
-          High-performance Forge, Fabric, Paper &amp; Spigot resources built for modern Minecraft servers.
-          Full support from <strong>1.21 to 1.21.11</strong> with instant .JAR downloads.
-        </p>
-
-        <div class="hero-buttons">
-          <a href="mods.html" class="btn btn-cyan">Browse Mods →</a>
-          <a href="plugins.html" class="btn btn-outline">Browse Plugins</a>
-        </div>
-
-        <div class="hero-meta">
-          <span>✦ 1.21 – 1.21.11 Ready</span>
-          <span>• Paper, Fabric &amp; Forge</span>
-          <span>• Verified Uploads</span>
-        </div>
-      </div>
-
-      <!-- Isometric Server Rack + Grass Block Visual -->
-      <div class="hero-visual">
-        <svg viewBox="0 0 460 360" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <!-- Subtle Glow -->
-          <ellipse cx="230" cy="275" rx="150" ry="42" fill="url(#glow)" opacity="0.35"/>
-
-          <!-- Floating Bar Chart (Left) -->
-          <g transform="translate(42, 90)">
-            <rect x="0" y="34" width="8" height="22" rx="2" fill="#06B6D4"/>
-            <rect x="13" y="24" width="8" height="32" rx="2" fill="#38BDF8"/>
-            <rect x="26" y="14" width="8" height="42" rx="2" fill="#6366F1"/>
-            <rect x="39" y="4" width="8" height="52" rx="2" fill="#8B5CF6"/>
-            <path d="M23 64 V88 H96" stroke="#6366F1" stroke-width="1.5" stroke-dasharray="3 3"/>
-          </g>
-
-          <!-- Isometric Server Rack -->
-          <g transform="translate(150, 52)">
-            <!-- Top Face -->
-            <polygon points="85,0 165,42 85,84 5,42" fill="#1E293B" stroke="#475569" stroke-width="1.5"/>
-            <!-- Left Face (Drive Bays) -->
-            <polygon points="5,42 85,84 85,235 5,193" fill="#0F172A" stroke="#334155" stroke-width="1.5"/>
-            <!-- Right Face -->
-            <polygon points="85,84 165,42 165,193 85,235" fill="#172033" stroke="#334155" stroke-width="1.5"/>
-
-            <!-- Glowing Server Slots -->
-            <g fill="#06B6D4">
-              <polygon points="16,66 74,97 74,111 16,80" fill="#0D2235" stroke="#06B6D4" stroke-width="1"/>
-              <polygon points="16,96 74,127 74,141 16,110" fill="#0D2235" stroke="#06B6D4" stroke-width="1"/>
-              <polygon points="16,126 74,157 74,171 16,140" fill="#0D2235" stroke="#06B6D4" stroke-width="1"/>
-              <polygon points="16,156 74,187 74,201 16,170" fill="#0D2235" stroke="#06B6D4" stroke-width="1"/>
-            </g>
-
-            <!-- Status LEDs -->
-            <circle cx="64" cy="99" r="2.5" fill="#38BDF8"/>
-            <circle cx="64" cy="129" r="2.5" fill="#38BDF8"/>
-            <circle cx="64" cy="159" r="2.5" fill="#10B981"/>
-            <circle cx="64" cy="189" r="2.5" fill="#8B5CF6"/>
-          </g>
-
-          <!-- Minecraft Grass Block (Bottom Right) -->
-          <g transform="translate(278, 198)">
-            <!-- Grass Top -->
-            <polygon points="48,0 96,24 48,48 0,24" fill="#4ADE80" stroke="#16A34A" stroke-width="1.2"/>
-            <!-- Left Dirt + Grass Edge -->
-            <polygon points="0,24 48,48 48,96 0,72" fill="#78350F" stroke="#451A03" stroke-width="1.2"/>
-            <polygon points="0,24 48,48 48,60 0,36" fill="#22C55E"/>
-            <!-- Right Dirt + Grass Edge -->
-            <polygon points="48,48 96,24 96,72 48,96" fill="#5C280B" stroke="#451A03" stroke-width="1.2"/>
-            <polygon points="48,48 96,24 96,36 48,60" fill="#16A34A"/>
-          </g>
-
-          <!-- Callout Pills -->
-          <!-- Status: Online -->
-          <g transform="translate(310, 48)">
-            <rect width="118" height="30" rx="8" fill="#111827" stroke="#334155"/>
-            <circle cx="16" cy="15" r="4" fill="#10B981"/>
-            <text x="28" y="19" fill="#F8FAFC" font-family="Inter, sans-serif" font-size="11.5" font-weight="600">Status: Online</text>
-          </g>
-
-          <!-- Paper 1.21 -->
-          <g transform="translate(330, 128)">
-            <rect width="94" height="28" rx="8" fill="#111827" stroke="#06B6D4" stroke-opacity="0.6"/>
-            <text x="15" y="18" fill="#38BDF8" font-family="Inter, sans-serif" font-size="11.5" font-weight="600">Paper 1.21</text>
-          </g>
-
-          <!-- Fabric & Forge -->
-          <g transform="translate(26, 220)">
-            <rect width="110" height="28" rx="8" fill="#111827" stroke="#8B5CF6" stroke-opacity="0.6"/>
-            <text x="14" y="18" fill="#C4B5FD" font-family="Inter, sans-serif" font-size="11.5" font-weight="600">Fabric &amp; Forge</text>
-          </g>
-
-          <defs>
-            <radialGradient id="glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(230 275) scale(150 42)">
-              <stop stop-color="#06B6D4"/>
-              <stop offset="1" stop-color="#0B0F19" stop-opacity="0"/>
-            </radialGradient>
-          </defs>
-        </svg>
+      <h2>Minecraft Mods &amp; Plugins Hosting</h2>
+      <p>
+        Download optimized Fabric, Forge, Paper, and Purpur mods &amp; plugins for Minecraft 1.21 – 1.21.11.
+      </p>
+      <div class="hero-actions">
+        <a href="mods.html" class="btn btn-gradient">Browse Mods</a>
+        <a href="plugins.html" class="btn btn-outline">Browse Plugins</a>
       </div>
     </section>
 
-    <!-- Featured Mods & Plugins Section (Empty by Default until Admin Uploads) -->
-    <section>
+    <!-- Latest Resources Section -->
+    <section class="catalog-section">
       <div class="section-header">
-        <div>
-          <h3>Featured Mods &amp; Plugins</h3>
-          <p>Latest resources uploaded directly by Ansh Host.</p>
-        </div>
-
+        <h3>Latest Resources</h3>
         <div class="pill-group" id="home-filter-pills">
-          <button class="pill active" data-filter="all">All</button>
-          <button class="pill" data-filter="mod">Mods</button>
-          <button class="pill" data-filter="plugin">Plugins</button>
-          <button class="pill" data-filter="free">Free</button>
-          <button class="pill" data-filter="paid">Paid</button>
+          <button type="button" class="pill active" data-filter="all">All</button>
+          <button type="button" class="pill" data-filter="mod">Mods</button>
+          <button type="button" class="pill" data-filter="plugin">Plugins</button>
+          <button type="button" class="pill" data-filter="free">Free</button>
+          <button type="button" class="pill" data-filter="paid">Paid</button>
         </div>
       </div>
 
-      <div class="cards-grid" id="home-resources-grid">
+      <div id="home-resources-grid" class="resources-grid">
         <div class="empty-state">
           <div class="empty-state-icon">📦</div>
-          <h4>No Mods or Plugins Uploaded Yet</h4>
-          <p>Resources will appear here automatically once published from the Admin Panel.</p>
+          <h4>Loading Resources...</h4>
+          <p>Fetching latest mods and plugins from Ansh Host.</p>
         </div>
       </div>
     </section>
   </main>
 
+  <footer class="site-footer">
+    &copy; 2026 Ansh Host — Minecraft Mods &amp; Plugins Platform
+  </footer>
+
+  <!-- Toast Notification -->
   <div id="toast" class="toast"></div>
 
+  <!-- Main App Script -->
   <script type="module" src="app.js"></script>
 </body>
 </html>
