@@ -1,1017 +1,817 @@
-import { ADMIN_EMAIL, auth, googleProvider, db, storage } from "./firebase-config.js";
-import {
-  onAuthStateChanged,
-  signInWithEmailAndPassword,
-  createUserWithEmailAndPassword,
-  signInWithPopup,
-  signOut,
-  sendPasswordResetEmail
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {
-  collection,
-  addDoc,
-  getDocs,
-  doc,
-  setDoc,
-  getDoc,
-  updateDoc,
-  deleteDoc,
-  query,
-  orderBy,
-  increment,
-  serverTimestamp
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import {
-  ref,
-  uploadBytes,
-  getDownloadURL
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
-
-// Global State
-let currentUser = null;
-let currentUserData = null;
-let allResources = [];
-let allUsers = [];
-let siteSettings = {
-  allowSignups: true,
-  maintenanceMode: false,
-  autoLockPaid: true
-};
-
-const page = document.body.dataset.page || "home";
-
-// Toast Helper
-function showToast(message) {
-  const toast = document.getElementById("toast");
-  if (!toast) return;
-  toast.textContent = message;
-  toast.classList.add("show");
-  clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
-}
-
-// Escape HTML to prevent XSS
-function escapeHtml(str = "") {
-  return String(str)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
-// Check if current user is Super Admin
-function isAdmin(user = currentUser) {
-  return Boolean(user && user.email && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
-}
-
-// Load Site Settings
-async function loadSiteSettings() {
-  try {
-    const snap = await getDoc(doc(db, "settings", "site"));
-    if (snap.exists()) {
-      siteSettings = { ...siteSettings, ...snap.data() };
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ansh Host — Neon Admin Panel</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    :root {
+      --bg-dark: #060913;
+      --bg-card: #0d1324;
+      --bg-input: #080d1a;
+      --neon-cyan: #00f0ff;
+      --neon-blue: #38bdf8;
+      --neon-purple: #a855f7;
+      --neon-green: #10b981;
+      --neon-red: #f43f5e;
+      --border-glow: rgba(56, 189, 248, 0.22);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
     }
-  } catch (err) {
-    console.warn("Settings load skipped:", err.message);
-  }
-}
 
-// Ensure user document exists in Firestore
-async function syncUserProfile(user, displayName = "") {
-  if (!user) return null;
-  const userRef = doc(db, "users", user.uid);
-  const snap = await getDoc(userRef);
-
-  if (!snap.exists()) {
-    const newData = {
-      uid: user.uid,
-      email: user.email,
-      name: displayName || user.displayName || user.email.split("@")[0],
-      tier: isAdmin(user) ? "paid" : "free",
-      status: "active",
-      createdAt: serverTimestamp()
-    };
-    await setDoc(userRef, newData);
-    return newData;
-  }
-  return snap.data();
-}
-
-// Update Navbar Auth Actions
-function renderNavbarAuth() {
-  const container = document.getElementById("nav-auth-actions");
-  if (!container) return;
-
-  if (!currentUser) {
-    container.innerHTML = `
-      <a href="login.html" class="btn btn-ghost">Login</a>
-      <a href="login.html?mode=signup" class="btn btn-gradient">Sign Up</a>
-    `;
-    return;
-  }
-
-  const adminBtn = isAdmin()
-    ? `<a href="admin.html" class="btn btn-cyan btn-sm">Admin Panel</a>`
-    : "";
-
-  const tierLabel = isAdmin()
-    ? "ADMIN"
-    : (currentUserData?.tier || "free").toUpperCase();
-
-  container.innerHTML = `
-    ${adminBtn}
-    <span class="badge ${tierLabel === "FREE" ? "badge-free" : "badge-paid"}">${tierLabel}</span>
-    <button type="button" id="nav-logout-btn" class="btn btn-outline btn-sm">Logout</button>
-  `;
-
-  document.getElementById("nav-logout-btn")?.addEventListener("click", async () => {
-    await signOut(auth);
-    showToast("Logged out successfully.");
-    window.location.href = "index.html";
-  });
-}
-
-// Fetch All Resources from Firestore
-async function loadResources() {
-  try {
-    const q = query(collection(db, "resources"), orderBy("createdAt", "desc"));
-    const snap = await getDocs(q);
-    allResources = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-  } catch (err) {
-    console.error("Failed to load resources:", err);
-    allResources = [];
-  }
-}
-
-// Handle Resource Download
-window.handleResourceDownload = async function (resourceId) {
-  const item = allResources.find((r) => r.id === resourceId);
-  if (!item) return;
-
-  if (siteSettings.maintenanceMode && !isAdmin()) {
-    showToast("Downloads are paused during maintenance.");
-    return;
-  }
-
-  if (currentUserData?.status === "banned" && !isAdmin()) {
-    showToast("Your account access has been revoked.");
-    return;
-  }
-
-  if (item.pricing === "paid" && siteSettings.autoLockPaid && !isAdmin()) {
-    if (!currentUser) {
-      showToast("Please login to access Paid resources.");
-      setTimeout(() => (window.location.href = "login.html"), 900);
-      return;
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
-    if (currentUserData?.tier !== "paid") {
-      showToast("Paid User access required! Contact Admin to upgrade.");
-      return;
+
+    body {
+      background: radial-gradient(circle at top right, rgba(168, 85, 247, 0.14), transparent 45%),
+                  radial-gradient(circle at bottom left, rgba(0, 240, 255, 0.10), transparent 45%),
+                  var(--bg-dark);
+      color: var(--text-main);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
     }
-  }
 
-  if (!item.downloadUrl) {
-    showToast("Download file is not attached yet.");
-    return;
-  }
+    .hidden {
+      display: none !important;
+    }
 
-  try {
-    await updateDoc(doc(db, "resources", resourceId), {
-      downloads: increment(1)
-    });
-    item.downloads = (item.downloads || 0) + 1;
-  } catch (err) {
-    console.warn("Download counter update skipped:", err.message);
-  }
+    /* Lock Screen */
+    .lock-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
 
-  window.open(item.downloadUrl, "_blank", "noopener,noreferrer");
-  showToast(`Downloading ${item.title}...`);
-};
+    .lock-card {
+      max-width: 440px;
+      width: 100%;
+      background: rgba(13, 19, 36, 0.92);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      border-radius: 18px;
+      padding: 2.2rem 1.75rem;
+      text-align: center;
+      box-shadow: 0 0 35px rgba(244, 63, 94, 0.12);
+    }
 
-// Build Resource Card HTML
-function createResourceCardHTML(item) {
-  const thumb =
-    item.thumbnailUrl ||
-    "data:image/svg+xml;utf8," +
-      encodeURIComponent(
-        `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220"><rect width="100%" height="100%" fill="#0F172A"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#38BDF8" font-family="sans-serif" font-size="20" font-weight="bold">ANSH HOST</text></svg>`
-      );
+    .lock-icon {
+      font-size: 2.8rem;
+      margin-bottom: 0.75rem;
+    }
 
-  const badgeClass = item.pricing === "paid" ? "badge-paid" : "badge-free";
-  const badgeText = item.pricing === "paid" ? "PAID" : "FREE";
-  const softwareList = (item.software || []).slice(0, 3).join(" / ") || "Minecraft";
-  const versionTags = (item.versions || [])
-    .slice(0, 4)
-    .map((v) => `<span class="tag">${escapeHtml(v)}</span>`)
-    .join("");
-  const extraVersions =
-    (item.versions || []).length > 4
-      ? `<span class="tag">+${item.versions.length - 4}</span>`
-      : "";
+    .lock-card h2 {
+      font-size: 1.5rem;
+      margin-bottom: 0.6rem;
+      color: #fff;
+    }
 
-  const isLocked =
-    item.pricing === "paid" &&
-    siteSettings.autoLockPaid &&
-    !isAdmin() &&
-    currentUserData?.tier !== "paid";
+    .lock-card p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      line-height: 1.5;
+      margin-bottom: 1.5rem;
+    }
 
-  return `
-    <article class="resource-card">
-      <img src="${thumb}" alt="${escapeHtml(item.title)}" class="card-thumb" loading="lazy" />
-      <div class="card-body">
-        <div class="card-top">
-          <h4 class="card-title">${escapeHtml(item.title)}</h4>
-          <span class="badge ${badgeClass}">${badgeText}</span>
-        </div>
-        <div class="card-meta">${escapeHtml((item.type || "mod").toUpperCase())} • ${escapeHtml(softwareList)}</div>
-        <p class="card-desc">${escapeHtml(item.description)}</p>
-        <div class="card-tags">
-          ${versionTags}${extraVersions}
-        </div>
-        <div class="card-footer">
-          <span class="downloads-count">⬇ ${item.downloads || 0} downloads</span>
-          <button
-            type="button"
-            class="btn ${isLocked ? "btn-outline" : "btn-cyan"} btn-sm"
-            onclick="window.handleResourceDownload('${item.id}')"
-          >
-            ${isLocked ? "🔒 Paid Only" : "Download"}
-          </button>
+    /* Main Admin Layout */
+    .admin-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .admin-sidebar {
+      background: rgba(8, 12, 24, 0.96);
+      border-right: 1px solid var(--border-glow);
+      padding: 1.5rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .brand-box {
+      padding: 0.5rem 0.75rem 1.25rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 0.75rem;
+      text-decoration: none;
+      display: block;
+    }
+
+    .brand-box h1 {
+      font-size: 1.35rem;
+      letter-spacing: 1px;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 800;
+    }
+
+    .brand-box span {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--neon-cyan);
+      background: rgba(0, 240, 255, 0.1);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      width: 100%;
+      text-align: left;
+      padding: 0.8rem 1rem;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-size: 0.94rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      background: rgba(56, 189, 248, 0.08);
+      color: #fff;
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(90deg, rgba(0, 240, 255, 0.16), rgba(168, 85, 247, 0.14));
+      color: var(--neon-cyan);
+      border-color: rgba(0, 240, 255, 0.4);
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.12);
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    /* Main Content Area */
+    .admin-main {
+      padding: 2rem 4%;
+      max-width: 1020px;
+      width: 100%;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .topbar h2 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--neon-green);
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--neon-green);
+      box-shadow: 0 0 10px var(--neon-green);
+    }
+
+    /* Cards */
+    .neon-card {
+      background: rgba(13, 19, 36, 0.88);
+      border: 1px solid var(--border-glow);
+      border-radius: 16px;
+      padding: 1.6rem;
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(10px);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.15rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-group label {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      letter-spacing: 0.2px;
+    }
+
+    .form-group input[type="text"],
+    .form-group input[type="url"],
+    .form-group textarea,
+    .form-group select {
+      width: 100%;
+      padding: 0.78rem 0.95rem;
+      border-radius: 10px;
+      border: 1px solid #26324d;
+      background: var(--bg-input);
+      color: #fff;
+      font-size: 0.94rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.14);
+    }
+
+    /* Pills & Chips */
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+    }
+
+    .pill, .chip {
+      padding: 0.5rem 1rem;
+      border-radius: 10px;
+      border: 1px solid #26324d;
+      background: var(--bg-input);
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .pill:hover, .chip:hover {
+      border-color: var(--neon-blue);
+      color: #fff;
+    }
+
+    .pill.active, .chip.active {
+      background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
+      color: #050814;
+      border-color: transparent;
+      font-weight: 700;
+      box-shadow: 0 0 16px rgba(0, 240, 255, 0.35);
+    }
+
+    /* Software Checkboxes */
+    .soft-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.48rem 0.85rem;
+      border-radius: 10px;
+      background: var(--bg-input);
+      border: 1px solid #26324d;
+      cursor: pointer;
+      font-size: 0.86rem;
+      color: #cbd5e1;
+      user-select: none;
+    }
+
+    .soft-check input {
+      accent-color: var(--neon-cyan);
+      width: 15px;
+      height: 15px;
+    }
+
+    /* Upload Dropzones + Live Preview */
+    .upload-box {
+      border: 1.5px dashed rgba(56, 189, 248, 0.4);
+      border-radius: 12px;
+      padding: 1rem;
+      background: rgba(8, 13, 26, 0.75);
+      transition: border-color 0.2s;
+    }
+
+    .upload-box:hover {
+      border-color: var(--neon-cyan);
+    }
+
+    .upload-box input[type="file"] {
+      width: 100%;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .preview-strip {
+      margin-top: 0.85rem;
+      padding: 0.75rem;
+      border-radius: 10px;
+      background: rgba(0, 240, 255, 0.06);
+      border: 1px solid rgba(0, 240, 255, 0.28);
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .preview-thumb-img {
+      width: 84px;
+      height: 52px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      background: #020617;
+    }
+
+    .preview-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      overflow: hidden;
+    }
+
+    .preview-meta strong {
+      font-size: 0.88rem;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .preview-meta span {
+      font-size: 0.78rem;
+      color: var(--neon-green);
+      font-weight: 600;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.75rem 1.35rem;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      border: none;
+      text-decoration: none;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-neon {
+      background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
+      color: #050814;
+      box-shadow: 0 0 22px rgba(0, 240, 255, 0.3);
+    }
+
+    .btn-neon:hover {
+      box-shadow: 0 0 30px rgba(168, 85, 247, 0.45);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--neon-cyan);
+      color: var(--neon-cyan);
+    }
+
+    .btn-sm {
+      padding: 0.45rem 0.85rem;
+      font-size: 0.82rem;
+      border-radius: 8px;
+    }
+
+    /* Lists (Uploads & Users rendered by app.js) */
+    .admin-list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem;
+      border-radius: 12px;
+      background: rgba(8, 13, 26, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.16);
+      margin-bottom: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .admin-list-item strong {
+      font-size: 1rem;
+      color: #fff;
+    }
+
+    .card-meta {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .admin-actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .muted {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    /* Settings toggles */
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem;
+      border-radius: 12px;
+      background: rgba(8, 13, 26, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.16);
+      margin-bottom: 0.85rem;
+      gap: 1rem;
+    }
+
+    .setting-row h4 {
+      font-size: 0.95rem;
+      color: #fff;
+      margin-bottom: 2px;
+    }
+
+    .setting-row p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .setting-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--neon-cyan);
+      cursor: pointer;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid var(--neon-cyan);
+      padding: 0.8rem 1.2rem;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 0 25px rgba(0, 240, 255, 0.25);
+      opacity: 0;
+      transform: translateY(15px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 820px) {
+      .admin-layout {
+        grid-template-columns: 1fr;
+      }
+      .admin-sidebar {
+        height: auto;
+        position: relative;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        padding: 1rem;
+        gap: 0.45rem;
+      }
+      .brand-box {
+        width: 100%;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        padding-bottom: 0.75rem;
+        margin-bottom: 0.4rem;
+      }
+      .nav-btn {
+        width: auto;
+        padding: 0.55rem 0.85rem;
+        font-size: 0.84rem;
+      }
+      .sidebar-footer {
+        width: 100%;
+        flex-direction: row;
+        margin-top: 0.5rem;
+        padding-top: 0.75rem;
+      }
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .admin-main {
+        padding: 1.25rem 4% 3rem;
+      }
+    }
+  </style>
+</head>
+<body data-page="admin">
+
+  <!-- Lock Screen -->
+  <div id="admin-lock-screen" class="lock-wrapper">
+    <div class="lock-card">
+      <div class="lock-icon">🛡️</div>
+      <h2>Admin Access Only</h2>
+      <p id="admin-lock-message">
+        Is panel ko kholne ke liye apne Admin account se login karein.
+      </p>
+      <div style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;">
+        <a href="login.html" class="btn btn-neon">Login Karo</a>
+        <a href="index.html" class="btn btn-outline">Home Par Jao</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Dashboard -->
+  <div id="admin-dashboard" class="admin-layout hidden">
+
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
+      <a href="index.html" class="brand-box">
+        <h1>ANSH HOST</h1>
+        <span>Admin Control</span>
+      </a>
+
+      <button type="button" class="nav-btn active" data-admin-tab="upload">⚡ Upload Mod / Plugin</button>
+      <button type="button" class="nav-btn" data-admin-tab="uploads">📦 My Uploads</button>
+      <button type="button" class="nav-btn" data-admin-tab="users">👥 Users (Ban / Paid)</button>
+      <button type="button" class="nav-btn" data-admin-tab="settings">⚙️ Site Settings</button>
+
+      <div class="sidebar-footer">
+        <a href="index.html" class="nav-btn" style="flex: 1;">🏠 View Site</a>
+        <button type="button" id="admin-logout-btn" class="btn btn-outline btn-sm">Logout</button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="admin-main">
+      <div class="topbar">
+        <h2 id="admin-page-title">Resource Management &amp; Controls</h2>
+        <div class="status-pill">
+          <span class="status-dot"></span> Admin Active
         </div>
       </div>
-    </article>
-  `;
-}
 
-// ==========================================
-// 1. HOME PAGE LOGIC
-// ==========================================
-function initHomePage() {
-  const grid = document.getElementById("home-resources-grid");
-  const pillsContainer = document.getElementById("home-filter-pills");
-  if (!grid || !pillsContainer) return;
-
-  let activeFilter = "all";
-
-  function renderHomeGrid() {
-    const filtered = allResources.filter((item) => {
-      if (activeFilter === "all") return true;
-      if (activeFilter === "mod" || activeFilter === "plugin") return item.type === activeFilter;
-      if (activeFilter === "free" || activeFilter === "paid") return item.pricing === activeFilter;
-      return true;
-    });
-
-    if (filtered.length === 0) {
-      grid.innerHTML = `
-        <div class="empty-state">
-          <div class="empty-state-icon">📦</div>
-          <h4>No Mods or Plugins Found</h4>
-          <p>Resources will appear here automatically once published from the Admin Panel.</p>
-        </div>
-      `;
-      return;
-    }
-
-    grid.innerHTML = filtered.map(createResourceCardHTML).join("");
-  }
-
-  pillsContainer.querySelectorAll(".pill").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      pillsContainer.querySelectorAll(".pill").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      activeFilter = btn.dataset.filter;
-      renderHomeGrid();
-    });
-  });
-
-  renderHomeGrid();
-}
-
-// ==========================================
-// 2. MODS & PLUGINS CATALOG LOGIC
-// ==========================================
-function initCatalogPage(resourceType) {
-  const grid = document.getElementById("catalog-resources-grid");
-  const countEl = document.getElementById("catalog-count");
-  const searchInput = document.getElementById("catalog-search");
-  const sortSelect = document.getElementById("catalog-sort");
-  const clearBtn = document.getElementById("clear-filters-btn");
-  const pricingPills = document.getElementById("pricing-filter-pills");
-  if (!grid) return;
-
-  let selectedPricing = "all";
-
-  function getCheckedValues(containerId) {
-    return Array.from(document.querySelectorAll(`#${containerId} input:checked`)).map((i) => i.value);
-  }
-
-  function renderCatalog() {
-    const search = (searchInput?.value || "").trim().toLowerCase();
-    const sortBy = sortSelect?.value || "newest";
-    const selectedSoftware = getCheckedValues("software-filters");
-    const selectedVersions = getCheckedValues("version-filters");
-    const selectedCategories = getCheckedValues("category-filters");
-
-    let list = allResources.filter((item) => item.type === resourceType);
-
-    if (selectedPricing !== "all") {
-      list = list.filter((item) => item.pricing === selectedPricing);
-    }
-    if (search) {
-      list = list.filter(
-        (item) =>
-          (item.title || "").toLowerCase().includes(search) ||
-          (item.description || "").toLowerCase().includes(search)
-      );
-    }
-    if (selectedSoftware.length > 0) {
-      list = list.filter((item) => (item.software || []).some((s) => selectedSoftware.includes(s)));
-    }
-    if (selectedVersions.length > 0) {
-      list = list.filter((item) => (item.versions || []).some((v) => selectedVersions.includes(v)));
-    }
-    if (selectedCategories.length > 0) {
-      list = list.filter((item) => selectedCategories.includes(item.category));
-    }
-
-    if (sortBy === "downloads") {
-      list.sort((a, b) => (b.downloads || 0) - (a.downloads || 0));
-    } else if (sortBy === "title") {
-      list.sort((a, b) => (a.title || "").localeCompare(b.title || ""));
-    }
-
-    const label = resourceType === "mod" ? "mods" : "plugins";
-    if (countEl) countEl.textContent = `Showing ${list.length} ${label}`;
-
-    if (list.length === 0) {
-      grid.innerHTML = `
-        <div class="empty-state">
-          <div class="empty-state-icon">${resourceType === "mod" ? "🧩" : "🔌"}</div>
-          <h4>No ${resourceType === "mod" ? "Mods" : "Plugins"} Found</h4>
-          <p>Uploaded ${label} matching your filters will appear here.</p>
-        </div>
-      `;
-      return;
-    }
-
-    grid.innerHTML = list.map(createResourceCardHTML).join("");
-  }
-
-  searchInput?.addEventListener("input", renderCatalog);
-  sortSelect?.addEventListener("change", renderCatalog);
-
-  pricingPills?.querySelectorAll(".pill").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      pricingPills.querySelectorAll(".pill").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      selectedPricing = btn.dataset.pricing;
-      renderCatalog();
-    });
-  });
-
-  document
-    .querySelectorAll("#software-filters input, #version-filters input, #category-filters input")
-    .forEach((cb) => cb.addEventListener("change", renderCatalog));
-
-  clearBtn?.addEventListener("click", () => {
-    if (searchInput) searchInput.value = "";
-    selectedPricing = "all";
-    pricingPills?.querySelectorAll(".pill").forEach((b) => {
-      b.classList.toggle("active", b.dataset.pricing === "all");
-    });
-    document
-      .querySelectorAll("#software-filters input, #version-filters input, #category-filters input")
-      .forEach((cb) => (cb.checked = false));
-    renderCatalog();
-  });
-
-  renderCatalog();
-}
-
-// ==========================================
-// 3. LOGIN / SIGN UP PAGE LOGIC
-// ==========================================
-function initLoginPage() {
-  const tabLogin = document.getElementById("tab-login");
-  const tabSignup = document.getElementById("tab-signup");
-  const nameGroup = document.getElementById("name-group");
-  const optionsRow = document.getElementById("auth-options-row");
-  const submitBtn = document.getElementById("auth-submit-btn");
-  const switchText = document.getElementById("auth-switch-text");
-  const switchLink = document.getElementById("auth-switch-link");
-  const authForm = document.getElementById("auth-form");
-  const authMessage = document.getElementById("auth-message");
-  const googleBtn = document.getElementById("google-auth-btn");
-  const forgotBtn = document.getElementById("forgot-password-btn");
-  const togglePass = document.getElementById("toggle-password");
-  const passInput = document.getElementById("auth-password");
-
-  let mode = new URLSearchParams(window.location.search).get("mode") === "signup" ? "signup" : "login";
-
-  function setMode(newMode) {
-    mode = newMode;
-    tabLogin?.classList.toggle("active", mode === "login");
-    tabSignup?.classList.toggle("active", mode === "signup");
-    nameGroup?.classList.toggle("hidden", mode === "login");
-    optionsRow?.classList.toggle("hidden", mode === "signup");
-    if (submitBtn) submitBtn.textContent = mode === "login" ? "Sign In →" : "Create Free Account →";
-    if (switchText) switchText.textContent = mode === "login" ? "New here?" : "Already have an account?";
-    if (switchLink) switchLink.textContent = mode === "login" ? "Create a free account" : "Sign In";
-    if (authMessage) authMessage.textContent = "";
-  }
-
-  tabLogin?.addEventListener("click", () => setMode("login"));
-  tabSignup?.addEventListener("click", () => setMode("signup"));
-  switchLink?.addEventListener("click", (e) => {
-    e.preventDefault();
-    setMode(mode === "login" ? "signup" : "login");
-  });
-
-  togglePass?.addEventListener("click", () => {
-    if (passInput) {
-      passInput.type = passInput.type === "password" ? "text" : "password";
-    }
-  });
-
-  googleBtn?.addEventListener("click", async () => {
-    try {
-      const result = await signInWithPopup(auth, googleProvider);
-      await syncUserProfile(result.user);
-      showToast("Signed in with Google!");
-      window.location.href = isAdmin(result.user) ? "admin.html" : "index.html";
-    } catch (err) {
-      if (authMessage) {
-        authMessage.style.color = "#FCA5A5";
-        authMessage.textContent = err.message;
-      }
-    }
-  });
-
-  forgotBtn?.addEventListener("click", async () => {
-    const email = document.getElementById("auth-email")?.value.trim() || "";
-    if (!email) {
-      if (authMessage) {
-        authMessage.style.color = "#FCA5A5";
-        authMessage.textContent = "Enter your email address first to reset password.";
-      }
-      return;
-    }
-    try {
-      await sendPasswordResetEmail(auth, email);
-      if (authMessage) {
-        authMessage.style.color = "#34D399";
-        authMessage.textContent = "Password reset link sent to your email!";
-      }
-    } catch (err) {
-      if (authMessage) {
-        authMessage.style.color = "#FCA5A5";
-        authMessage.textContent = err.message;
-      }
-    }
-  });
-
-  authForm?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const email = document.getElementById("auth-email")?.value.trim() || "";
-    const password = passInput?.value || "";
-    const username = document.getElementById("auth-name")?.value.trim() || "";
-
-    if (mode === "signup" && !siteSettings.allowSignups) {
-      if (authMessage) {
-        authMessage.style.color = "#FCA5A5";
-        authMessage.textContent = "New signups are currently disabled by Admin.";
-      }
-      return;
-    }
-
-    if (submitBtn) submitBtn.disabled = true;
-    if (authMessage) authMessage.textContent = "";
-
-    try {
-      let cred;
-      if (mode === "signup") {
-        cred = await createUserWithEmailAndPassword(auth, email, password);
-        await syncUserProfile(cred.user, username);
-        showToast("Account created successfully!");
-      } else {
-        cred = await signInWithEmailAndPassword(auth, email, password);
-        await syncUserProfile(cred.user);
-        showToast("Welcome back!");
-      }
-      window.location.href = isAdmin(cred.user) ? "admin.html" : "index.html";
-    } catch (err) {
-      if (authMessage) {
-        authMessage.style.color = "#FCA5A5";
-        authMessage.textContent = err.message.replace("Firebase: ", "");
-      }
-      if (submitBtn) submitBtn.disabled = false;
-    }
-  });
-
-  setMode(mode);
-}
-
-// ==========================================
-// 4. ADMIN PANEL LOGIC (Matched to admin.html)
-// ==========================================
-function compressImageToDataUrl(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement("canvas");
-        const maxW = 640;
-        const scale = Math.min(1, maxW / img.width);
-        canvas.width = img.width * scale;
-        canvas.height = img.height * scale;
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL("image/jpeg", 0.78));
-      };
-      img.onerror = reject;
-      img.src = e.target.result;
-    };
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-}
-
-async function initAdminPage() {
-  const lockScreen = document.getElementById("admin-lock-screen");
-  const lockMsg = document.getElementById("admin-lock-message");
-  const dashboard = document.getElementById("admin-dashboard");
-
-  if (!currentUser || !isAdmin()) {
-    dashboard?.classList.add("hidden");
-    lockScreen?.classList.remove("hidden");
-    if (currentUser && !isAdmin() && lockMsg) {
-      lockMsg.innerHTML = `Access denied for <strong>${escapeHtml(currentUser.email)}</strong>. Only <strong>${ADMIN_EMAIL}</strong> can open the Admin Panel.`;
-    }
-    return;
-  }
-
-  lockScreen?.classList.add("hidden");
-  dashboard?.classList.remove("hidden");
-
-  // Sidebar Tabs
-  const navBtns = document.querySelectorAll("[data-admin-tab]");
-  const panels = document.querySelectorAll(".admin-tab-panel");
-  const pageTitle = document.getElementById("admin-page-title");
-  const titles = {
-    upload: "Resource Management & Controls",
-    uploads: "My Uploads",
-    users: "User Management & Access Control",
-    settings: "Site Settings"
-  };
-
-  navBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const tab = btn.dataset.adminTab;
-      navBtns.forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      panels.forEach((p) => p.classList.toggle("hidden", p.id !== `tab-${tab}`));
-      if (pageTitle) pageTitle.textContent = titles[tab] || "Admin Panel";
-    });
-  });
-
-  // Logout
-  document.getElementById("admin-logout-btn")?.addEventListener("click", async () => {
-    await signOut(auth);
-    window.location.href = "index.html";
-  });
-
-  // Type & Pricing Toggles
-  let uploadType = "mod";
-  let uploadPricing = "free";
-
-  document.querySelectorAll("#upload-type-toggle .pill").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll("#upload-type-toggle .pill").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      uploadType = (btn.dataset.value || "mod").toLowerCase();
-    });
-  });
-
-  document.querySelectorAll("#upload-pricing-toggle .pill").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll("#upload-pricing-toggle .pill").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      uploadPricing = (btn.dataset.value || "free").toLowerCase();
-    });
-  });
-
-  // Chip Toggle Helper for Version Chips & Software Chips (uses .selected class & data-chip)
-  function setupChipGroup(containerId) {
-    const container = document.getElementById(containerId);
-    if (!container) return;
-    container.querySelectorAll(".chip-toggle").forEach((chip) => {
-      chip.addEventListener("click", (e) => {
-        e.preventDefault();
-        chip.classList.toggle("selected");
-      });
-    });
-  }
-
-  function getSelectedChips(containerId) {
-    const container = document.getElementById(containerId);
-    if (!container) return [];
-    return Array.from(container.querySelectorAll(".chip-toggle.selected"))
-      .map((chip) => (chip.dataset.chip || chip.textContent || "").trim())
-      .filter(Boolean);
-  }
-
-  function resetChipGroup(containerId, defaultValue = "") {
-    const container = document.getElementById(containerId);
-    if (!container) return;
-    container.querySelectorAll(".chip-toggle").forEach((chip) => {
-      const val = (chip.dataset.chip || chip.textContent || "").trim();
-      chip.classList.toggle("selected", Boolean(defaultValue && val === defaultValue));
-    });
-  }
-
-  setupChipGroup("admin-version-chips");
-  setupChipGroup("admin-software-chips");
-
-  // File Input Labels
-  const thumbFileInput = document.getElementById("res-thumb-file");
-  const jarFileInput = document.getElementById("res-jar-file");
-  const thumbLabel = document.getElementById("thumb-file-label");
-  const jarLabel = document.getElementById("jar-file-label");
-
-  thumbFileInput?.addEventListener("change", () => {
-    const file = thumbFileInput.files?.[0];
-    if (thumbLabel) {
-      thumbLabel.textContent = file ? file.name : "Click to select PNG/JPG";
-    }
-  });
-
-  jarFileInput?.addEventListener("change", () => {
-    const file = jarFileInput.files?.[0];
-    if (jarLabel) {
-      jarLabel.textContent = file ? file.name : "Click to select file (or paste link below)";
-    }
-  });
-
-  // Render Uploads Table + Sidebar Counts + Live Preview
-  function renderUploadsSection() {
-    const tbody = document.getElementById("admin-uploads-tbody");
-    const sidebarCount = document.getElementById("sidebar-uploads-count");
-    const totalLabel = document.getElementById("uploads-total-label");
-    const liveCount = document.getElementById("live-catalog-count");
-    const livePreview = document.getElementById("admin-live-catalog-preview");
-    const statResources = document.getElementById("stat-total-resources");
-
-    if (sidebarCount) sidebarCount.textContent = String(allResources.length);
-    if (totalLabel) totalLabel.textContent = `${allResources.length} items`;
-    if (liveCount) liveCount.textContent = String(allResources.length);
-    if (statResources) statResources.textContent = String(allResources.length);
-
-    if (livePreview) {
-      if (allResources.length === 0) {
-        livePreview.innerHTML = `
-          <div class="empty-state" style="padding: 2rem 1rem;">
-            <div class="empty-state-icon">📦</div>
-            <h4>No mods or plugins uploaded yet.</h4>
-            <p>Items will appear here once published.</p>
-          </div>
-        `;
-      } else {
-        livePreview.innerHTML = allResources
-          .slice(0, 4)
-          .map(
-            (item) => `
-          <div class="admin-list-item">
-            <div>
-              <strong>${escapeHtml(item.title)}</strong>
-              <div class="card-meta">${escapeHtml((item.type || "mod").toUpperCase())} • ${escapeHtml((item.pricing || "free").toUpperCase())} • ${(item.versions || []).join(", ") || "All Versions"}</div>
-            </div>
-            <span class="downloads-count">⬇ ${item.downloads || 0}</span>
-          </div>
-        `
-          )
-          .join("");
-      }
-    }
-
-    if (!tbody) return;
-
-    if (allResources.length === 0) {
-      tbody.innerHTML = `
-        <tr>
-          <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2rem;">
-            No resources uploaded yet. Go to "Upload Resource" to publish your first mod or plugin.
-          </td>
-        </tr>
-      `;
-      return;
-    }
-
-    tbody.innerHTML = allResources
-      .map(
-        (item) => `
-      <tr>
-        <td>
-          <strong>${escapeHtml(item.title)}</strong>
-          <div class="card-meta">${escapeHtml((item.software || []).join(", ") || "—")}</div>
-        </td>
-        <td>${escapeHtml((item.type || "mod").toUpperCase())}</td>
-        <td>${escapeHtml((item.pricing || "free").toUpperCase())}</td>
-        <td>${escapeHtml((item.versions || []).join(", ") || "—")}</td>
-        <td>${item.downloads || 0}</td>
-        <td>
-          <button type="button" class="btn btn-outline btn-sm" data-delete-resource="${item.id}">Delete</button>
-        </td>
-      </tr>
-    `
-      )
-      .join("");
-
-    tbody.querySelectorAll("[data-delete-resource]").forEach((btn) => {
-      btn.addEventListener("click", async () => {
-        const id = btn.dataset.deleteResource;
-        try {
-          await deleteDoc(doc(db, "resources", id));
-          allResources = allResources.filter((r) => r.id !== id);
-          renderUploadsSection();
-          showToast("Resource deleted.");
-        } catch (err) {
-          showToast("Failed to delete: " + err.message);
-        }
-      });
-    });
-  }
-
-  // Upload Resource Form (#upload-resource-form)
-  const uploadForm = document.getElementById("upload-resource-form");
-  uploadForm?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-
-    const title = document.getElementById("res-title")?.value.trim() || "";
-    const description = document.getElementById("res-desc")?.value.trim() || "";
-    const category = document.getElementById("res-category")?.value || "";
-    const downloadUrlInput = document.getElementById("res-download-url")?.value.trim() || "";
-    const versions = getSelectedChips("admin-version-chips");
-    const software = getSelectedChips("admin-software-chips");
-    const submitBtn = document.getElementById("publish-resource-btn");
-
-    if (!title || !description || !category) {
-      showToast("Please fill Title, Description, and Category.");
-      return;
-    }
-
-    if (submitBtn) submitBtn.disabled = true;
-    showToast("Publishing resource...");
-
-    try {
-      let downloadUrl = downloadUrlInput;
-      const jarFile = jarFileInput?.files?.[0];
-      if (jarFile) {
-        const storageRef = ref(storage, `resources/${Date.now()}_${jarFile.name}`);
-        await uploadBytes(storageRef, jarFile);
-        downloadUrl = await getDownloadURL(storageRef);
-      }
-
-      let thumbnailUrl = "";
-      const thumbFile = thumbFileInput?.files?.[0];
-      if (thumbFile) {
-        thumbnailUrl = await compressImageToDataUrl(thumbFile);
-      }
-
-      const newDoc = {
-        title,
-        description,
-        type: uploadType,
-        pricing: uploadPricing,
-        category,
-        software,
-        versions,
-        downloadUrl,
-        thumbnailUrl,
-        downloads: 0,
-        createdAt: serverTimestamp()
-      };
-
-      const docRef = await addDoc(collection(db, "resources"), newDoc);
-      allResources.unshift({ id: docRef.id, ...newDoc });
-
-      uploadForm.reset();
-      uploadType = "mod";
-      uploadPricing = "free";
-      document.querySelectorAll("#upload-type-toggle .pill").forEach((b) => {
-        b.classList.toggle("active", b.dataset.value === "mod");
-      });
-      document.querySelectorAll("#upload-pricing-toggle .pill").forEach((b) => {
-        b.classList.toggle("active", b.dataset.value === "free");
-      });
-      resetChipGroup("admin-version-chips", "1.21");
-      resetChipGroup("admin-software-chips", "Fabric");
-      if (thumbLabel) thumbLabel.textContent = "Click to select PNG/JPG";
-      if (jarLabel) jarLabel.textContent = "Click to select file (or paste link below)";
-
-      renderUploadsSection();
-      showToast("Resource published successfully!");
-    } catch (err) {
-      console.error("Upload failed:", err);
-      showToast("Upload error: " + err.message);
-    } finally {
-      if (submitBtn) submitBtn.disabled = false;
-    }
-  });
-
-  // Users Management
-  let userTierFilter = "all";
-
-  document.querySelectorAll("#users-tier-filter .pill").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll("#users-tier-filter .pill").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      userTierFilter = btn.dataset.tier || "all";
-      renderUsersTables();
-    });
-  });
-
-  document.getElementById("users-table-search")?.addEventListener("input", renderUsersTables);
-  document.getElementById("quick-user-search")?.addEventListener("input", renderUsersTables);
-
-  function renderUsersTables() {
-    const tbody = document.getElementById("admin-users-tbody");
-    const quickList = document.getElementById("admin-quick-users-list");
-    const totalUsersEl = document.getElementById("stat-total-users");
-    const paidUsersEl = document.getElementById("stat-paid-users");
-
-    if (totalUsersEl) totalUsersEl.textContent = String(allUsers.length);
-    if (paidUsersEl) {
-      paidUsersEl.textContent = String(allUsers.filter((u) => (u.tier || "free") === "paid").length);
-    }
-
-    const tableSearch = (document.getElementById("users-table-search")?.value || "").trim().toLowerCase();
-    const quickSearch = (document.getElementById("quick-user-search")?.value || "").trim().toLowerCase();
-
-    if (quickList) {
-      const qFiltered = allUsers.filter((u) => !quickSearch || (u.email || "").toLowerCase().includes(quickSearch));
-      if (qFiltered.length === 0) {
-        quickList.innerHTML = `<p style="color: var(--text-muted); font-size: 0.85rem; text-align: center; padding: 1rem 0;">No matching users found.</p>`;
-      } else {
-        quickList.innerHTML = qFiltered
-          .slice(0, 5)
-          .map((u) => {
-            const tier = u.tier || "free";
-            return `
-            <div class="admin-list-item">
-              <div>
-                <strong>${escapeHtml(u.email)}</strong>
-                <div class="card-meta">${escapeHtml(tier.toUpperCase())} • ${escapeHtml(u.status || "active")}</div>
+      <!-- TAB 1: UPLOAD RESOURCE -->
+      <section id="tab-upload" class="admin-tab-panel neon-card">
+        <form id="admin-upload-form">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Resource Type</label>
+              <div id="upload-type-toggle" class="chip-group">
+                <button type="button" class="pill active" data-value="mod">🧩 Mod</button>
+                <button type="button" class="pill" data-value="plugin">🔌 Plugin</button>
               </div>
-              <button type="button" class="btn btn-sm btn-outline" data-toggle-tier="${u.id}" data-tier="${tier}">
-                ${tier === "paid" ? "Make Free" : "Make Paid"}
-              </button>
             </div>
-          `;
-          })
-          .join("");
+
+            <div class="form-group">
+              <label>Access / Pricing</label>
+              <div id="upload-pricing-toggle" class="chip-group">
+                <button type="button" class="pill active" data-value="free">🆓 Free</button>
+                <button type="button" class="pill" data-value="paid">💎 Paid</button>
+              </div>
+            </div>
+
+            <div class="form-group full">
+              <label for="resource-title">Mod / Plugin Title</label>
+              <input type="text" id="resource-title" placeholder="Jaise: Sodium FPS Booster ya Lifesteal SMP Plugin" required />
+            </div>
+
+            <div class="form-group full">
+              <label for="resource-description">Description</label>
+              <textarea id="resource-description" rows="3" placeholder="Is mod ya plugin ke features aur details likho..." required></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="resource-category">Category</label>
+              <select id="resource-category">
+                <option value="Optimization">Optimization</option>
+                <option value="PvP">PvP</option>
+                <option value="SMP">SMP</option>
+                <option value="Utility">Utility</option>
+                <option value="Visuals">Visuals / Shaders</option>
+                <option value="General">General</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="resource-download-url">Direct Download Link (Optional agar file upload kar rahe ho)</label>
+              <input type="url" id="resource-download-url" placeholder="https://..." />
+            </div>
+
+            <!-- Mod / Plugin File Upload + Live Selected File Display -->
+            <div class="form-group">
+              <label for="resource-file">Upload Mod / Plugin File (.jar / .zip)</label>
+              <div class="upload-box">
+                <input type="file" id="resource-file" accept=".jar,.zip,.mcpack,.mcaddon" />
+                <div id="mod-file-preview" class="preview-strip hidden">
+                  <div style="font-size: 1.6rem;">📦</div>
+                  <div class="preview-meta">
+                    <strong id="mod-file-name">No file selected</strong>
+                    <span id="mod-file-size">Ready to upload</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Thumbnail Upload + Live Image Preview -->
+            <div class="form-group">
+              <label for="resource-thumbnail">Upload Thumbnail Image</label>
+              <div class="upload-box">
+                <input type="file" id="resource-thumbnail" accept="image/*" />
+                <div id="thumb-file-preview" class="preview-strip hidden">
+                  <img id="thumb-preview-img" class="preview-thumb-img" src="" alt="Thumbnail Preview" />
+                  <div class="preview-meta">
+                    <strong id="thumb-file-name">No thumbnail selected</strong>
+                    <span>Thumbnail Ready ✓</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group full">
+              <label>Supported Software / Loaders</label>
+              <div id="admin-software-checks" class="chip-group">
+                <label class="soft-check"><input type="checkbox" value="Fabric" /> Fabric</label>
+                <label class="soft-check"><input type="checkbox" value="Forge" /> Forge</label>
+                <label class="soft-check"><input type="checkbox" value="NeoForge" /> NeoForge</label>
+                <label class="soft-check"><input type="checkbox" value="Paper" /> Paper</label>
+                <label class="soft-check"><input type="checkbox" value="Purpur" /> Purpur</label>
+                <label class="soft-check"><input type="checkbox" value="Spigot" /> Spigot</label>
+              </div>
+            </div>
+
+            <div class="form-group full">
+              <label>Minecraft Versions</label>
+              <div id="admin-version-chips" class="chip-group">
+                <button type="button" class="chip" data-version="1.20.4">1.20.4</button>
+                <button type="button" class="chip" data-version="1.21">1.21</button>
+                <button type="button" class="chip" data-version="1.21.1">1.21.1</button>
+                <button type="button" class="chip" data-version="1.21.4">1.21.4</button>
+                <button type="button" class="chip" data-version="1.21.5">1.21.5</button>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-neon" style="width: 100%; margin-top: 0.5rem;">
+            🚀 Publish Resource Live
+          </button>
+        </form>
+      </section>
+
+      <!-- TAB 2: MY UPLOADS -->
+      <section id="tab-uploads" class="admin-tab-panel neon-card hidden">
+        <div id="admin-uploads-list" class="muted">Loading uploaded mods &amp; plugins...</div>
+      </section>
+
+      <!-- TAB 3: USERS MANAGEMENT (BAN / UNBAN & PAID / FREE) -->
+      <section id="tab-users" class="admin-tab-panel neon-card hidden">
+        <p class="muted" style="margin-bottom: 1rem;">
+          Yahan se aap kisi bhi user ko <strong>Paid / Free</strong> bana sakte hain ya <strong>Ban / Unban</strong> kar sakte hain.
+        </p>
+        <div id="admin-users-list" class="muted">Loading users...</div>
+      </section>
+
+      <!-- TAB 4: SITE SETTINGS -->
+      <section id="tab-settings" class="admin-tab-panel neon-card hidden">
+        <form id="admin-settings-form">
+          <div class="setting-row">
+            <div>
+              <h4>Allow New Signups</h4>
+              <p>Naye users ko account banane ki permission dein.</p>
+            </div>
+            <input type="checkbox" id="setting-allow-signups" />
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <h4>Maintenance Mode</h4>
+              <p>On karne par normal users ko site par maintenance screen dikhegi.</p>
+            </div>
+            <input type="checkbox" id="setting-maintenance-mode" />
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <h4>Auto-Lock Paid Resources</h4>
+              <p>Paid mods/plugins sirf Paid users aur Admin hi download kar payenge.</p>
+            </div>
+            <input type="checkbox" id="setting-auto-lock-paid" />
+          </div>
+
+          <button type="submit" class="btn btn-neon">💾 Save Site Settings</button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Live File & Thumbnail Preview Script -->
+  <script>
+    const modInput = document.getElementById("resource-file");
+    const modPreview = document.getElementById("mod-file-preview");
+    const modFileName = document.getElementById("mod-file-name");
+    const modFileSize = document.getElementById("mod-file-size");
+
+    const thumbInput = document.getElementById("resource-thumbnail");
+    const thumbPreview = document.getElementById("thumb-file-preview");
+    const thumbPreviewImg = document.getElementById("thumb-preview-img");
+    const thumbFileName = document.getElementById("thumb-file-name");
+    const uploadFormEl = document.getElementById("admin-upload-form");
+
+    modInput?.addEventListener("change", () => {
+      const file = modInput.files?.[0];
+      if (!file) {
+        modPreview.classList.add("hidden");
+        return;
       }
-    }
-
-    if (tbody) {
-      const filtered = allUsers.filter((u) => {
-        const tier = u.tier || "free";
-        const matchesTier = userTierFilter === "all" || tier === userTierFilter;
-        const matchesSearch = !tableSearch || (u.email || "").toLowerCase().includes(tableSearch);
-        return matchesTier && matchesSearch;
-      });
-
-      if (filtered.length === 0) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 2rem;">
-              No users registered yet.
-            </td>
-          </tr>
-        `;
-      } else {
-        tbody.innerHTML = filtered
-          .map((u) => {
-            const tier = u.tier || "free";
-            const status = u.status || "active";
-            return `
-            <tr>
-              <td>${escapeHtml(u.email)}</td>
-              <td>${escapeHtml(tier.toUpperCase())}</td>
-              <td>${escapeHtml(status)}</td>
-              <td>
-                <button type="button" class="btn btn-sm btn-outline" data-toggle-tier="${u.id}" data-tier="${tier}">
-                  Set ${tier === "paid" ? "Free" : "Paid"}
-                </button>
-                <button type="button" class="btn btn-sm btn-outline" data-toggle-ban="${u.id}" data-status="${status}">
-                  ${status === "banned" ? "Unban" : "Ban"}
-                </button>
-              </td>
-            </tr>
-          `;
-          })
-          .join("");
-      }
-    }
-
-    document.querySelectorAll("[data-toggle-tier]").forEach((btn) => {
-      btn.addEventListener("click", async () => {
-        const uid = btn.dataset.toggleTier;
-        const nextTier = btn.dataset.tier === "paid" ? "free" : "paid";
-        await updateDoc(doc(db, "users", uid), { tier: nextTier });
-        showToast(`User tier set to ${nextTier.toUpperCase()}`);
-        await loadAndRenderUsers();
-      });
+      const sizeMB = file.size >= 1048576
+        ? (file.size / 1048576).toFixed(2) + " MB"
+        : (file.size / 1024).toFixed(1) + " KB";
+      modFileName.textContent = file.name;
+      modFileSize.textContent = `Selected (${sizeMB}) • Ready to Upload ✓`;
+      modPreview.classList.remove("hidden");
     });
 
-    document.querySelectorAll("[data-toggle-ban]").forEach((btn) => {
-      btn.addEventListener("click", async () => {
-        const uid = btn.dataset.toggleBan;
-        const nextStatus = btn.dataset.status === "banned" ? "active" : "banned";
-        await updateDoc(doc(db, "users", uid), { status: nextStatus });
-        showToast(`User status set to ${nextStatus}`);
-        await loadAndRenderUsers();
-      });
+    thumbInput?.addEventListener("change", () => {
+      const file = thumbInput.files?.[0];
+      if (!file) {
+        thumbPreview.classList.add("hidden");
+        return;
+      }
+      thumbFileName.textContent = file.name;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        thumbPreviewImg.src = e.target.result;
+        thumbPreview.classList.remove("hidden");
+      };
+      reader.readAsDataURL(file);
     });
-  }
 
-  async function loadAndRenderUsers() {
-    try {
-      const snap = await getDocs(collection(db, "users"));
-      allUsers = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-    } catch (err) {
-      console.warn("Users load failed:", err.message);
-      allUsers = [];
-    }
-    renderUsersTables();
-  }
+    uploadFormEl?.addEventListener("reset", () => {
+      modPreview.classList.add("hidden");
+      thumbPreview.classList.add("hidden");
+      thumbPreviewImg.src = "";
+    });
+  </script>
 
-  // Site Settings (#save-settings-btn, #setting-allow-signups, #setting-maintenance, #setting-lock-paid)
-  const allowSignupsEl = document.getElementById("setting-allow-signups");
-  const maintenanceEl = document.getElementById("setting-maintenance");
-  const autoLockPaidEl = document.getElementById("setting-lock-paid");
-
-  if (allowSignupsEl) allowSignupsEl.checked = Boolean(siteSettings.allowSignups);
-  if (maintenanceEl) maintenanceEl.checked = Boolean(siteSettings.maintenanceMode);
-  if (autoLockPaidEl) autoLockPaidEl.checked = Boolean(siteSettings.autoLockPaid);
-
-  document.getElementById("save-settings-btn")?.addEventListener("click", async () => {
-    const updated = {
-      allowSignups: Boolean(allowSignupsEl?.checked),
-      maintenanceMode: Boolean(maintenanceEl?.checked),
-      autoLockPaid: Boolean(autoLockPaidEl?.checked)
-    };
-    try {
-      await setDoc(doc(db, "settings", "site"), updated, { merge: true });
-      siteSettings = { ...siteSettings, ...updated };
-      showToast("Site settings saved!");
-    } catch (err) {
-      showToast("Failed to save settings: " + err.message);
-    }
-  });
-
-  renderUploadsSection();
-  await loadAndRenderUsers();
-}
-
-// ==========================================
-// MAIN ENTRY POINT
-// ==========================================
-onAuthStateChanged(auth, async (user) => {
-  currentUser = user;
-  await loadSiteSettings();
-
-  if (user) {
-    currentUserData = await syncUserProfile(user);
-  } else {
-    currentUserData = null;
-  }
-
-  if (siteSettings.maintenanceMode && !isAdmin() && page !== "admin") {
-    const mainEl = document.querySelector("main") || document.body;
-    mainEl.innerHTML = `
-      <div class="empty-state" style="padding: 64px 20px;">
-        <div class="empty-state-icon">🛠️</div>
-        <h4>Site Under Maintenance</h4>
-        <p>Ansh Host is temporarily undergoing maintenance. Please check back shortly.</p>
-      </div>
-    `;
-    renderNavbarAuth();
-    return;
-  }
-
-  renderNavbarAuth();
-  await loadResources();
-
-  if (page === "home") {
-    initHomePage();
-  } else if (page === "mods") {
-    initCatalogPage("mod");
-  } else if (page === "plugins") {
-    initCatalogPage("plugin");
-  } else if (page === "login") {
-    initLoginPage();
-  } else if (page === "admin") {
-    await initAdminPage();
-  }
-});
+  <!-- Main App Logic -->
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
