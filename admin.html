@@ -3,28 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ansh Host — Neon Admin Panel</title>
+  <title>Ansh Host — Admin Panel v2.0</title>
   <link rel="stylesheet" href="style.css" />
   <style>
     :root {
-      --bg-dark: #060913;
-      --bg-card: #0d1324;
-      --bg-input: #080d1a;
+      --bg-dark: #050811;
+      --bg-card: #0c1222;
+      --bg-input: #070b16;
       --neon-cyan: #00f0ff;
-      --neon-blue: #38bdf8;
       --neon-purple: #a855f7;
       --neon-green: #10b981;
       --neon-red: #f43f5e;
-      --border-glow: rgba(56, 189, 248, 0.22);
-      --text-main: #f1f5f9;
+      --border: rgba(56, 189, 248, 0.24);
+      --text-main: #f8fafc;
       --text-muted: #94a3b8;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      background: radial-gradient(circle at top right, rgba(168, 85, 247, 0.14), transparent 45%),
-                  radial-gradient(circle at bottom left, rgba(0, 240, 255, 0.10), transparent 45%),
+      background: radial-gradient(circle at top right, rgba(168, 85, 247, 0.16), transparent 45%),
+                  radial-gradient(circle at bottom left, rgba(0, 240, 255, 0.12), transparent 45%),
                   var(--bg-dark);
       color: var(--text-main);
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
@@ -43,32 +42,30 @@
     }
 
     .lock-card {
-      max-width: 440px;
+      max-width: 420px;
       width: 100%;
-      background: rgba(13, 19, 36, 0.92);
-      border: 1px solid rgba(244, 63, 94, 0.35);
+      background: var(--bg-card);
+      border: 1px solid rgba(244, 63, 94, 0.4);
       border-radius: 18px;
-      padding: 2.2rem 1.75rem;
+      padding: 2rem 1.5rem;
       text-align: center;
-      box-shadow: 0 0 35px rgba(244, 63, 94, 0.12);
+      box-shadow: 0 0 30px rgba(244, 63, 94, 0.15);
     }
 
-    .lock-icon { font-size: 2.8rem; margin-bottom: 0.75rem; }
-    .lock-card h2 { font-size: 1.5rem; margin-bottom: 0.6rem; color: #fff; }
-    .lock-card p { color: var(--text-muted); font-size: 0.95rem; line-height: 1.5; margin-bottom: 1.5rem; }
+    .lock-card h2 { margin: 0.7rem 0 0.5rem; color: #fff; }
+    .lock-card p { color: var(--text-muted); font-size: 0.92rem; margin-bottom: 1.4rem; }
 
     /* Layout */
     .admin-layout {
       display: grid;
-      grid-template-columns: 260px 1fr;
+      grid-template-columns: 250px 1fr;
       min-height: 100vh;
     }
 
-    /* Sidebar */
     .admin-sidebar {
-      background: rgba(8, 12, 24, 0.96);
-      border-right: 1px solid var(--border-glow);
-      padding: 1.5rem 1rem;
+      background: rgba(7, 11, 22, 0.98);
+      border-right: 1px solid var(--border);
+      padding: 1.4rem 1rem;
       display: flex;
       flex-direction: column;
       gap: 0.5rem;
@@ -78,32 +75,29 @@
     }
 
     .brand-box {
-      padding: 0.5rem 0.75rem 1.25rem;
+      padding: 0.4rem 0.6rem 1.1rem;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      margin-bottom: 0.75rem;
+      margin-bottom: 0.6rem;
       text-decoration: none;
       display: block;
     }
 
     .brand-box h1 {
       font-size: 1.35rem;
-      letter-spacing: 1px;
+      font-weight: 800;
       background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      font-weight: 800;
     }
 
-    .brand-box span {
+    .version-tag {
       display: inline-block;
-      margin-top: 4px;
-      font-size: 0.72rem;
+      margin-top: 5px;
+      font-size: 0.7rem;
       font-weight: 700;
-      letter-spacing: 0.8px;
-      text-transform: uppercase;
-      color: var(--neon-cyan);
-      background: rgba(0, 240, 255, 0.1);
-      border: 1px solid rgba(0, 240, 255, 0.3);
+      color: var(--neon-green);
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.4);
       padding: 2px 8px;
       border-radius: 999px;
     }
@@ -111,62 +105,61 @@
     .nav-btn {
       display: flex;
       align-items: center;
-      gap: 0.7rem;
+      gap: 0.65rem;
       width: 100%;
       text-align: left;
-      padding: 0.8rem 1rem;
+      padding: 0.78rem 0.95rem;
       border-radius: 12px;
       background: transparent;
       color: var(--text-muted);
       border: 1px solid transparent;
       cursor: pointer;
-      font-size: 0.94rem;
+      font-size: 0.92rem;
       font-weight: 600;
       text-decoration: none;
-      transition: all 0.2s ease;
+      transition: 0.2s;
     }
 
     .nav-btn:hover { background: rgba(56, 189, 248, 0.08); color: #fff; }
 
     .nav-btn.active {
-      background: linear-gradient(90deg, rgba(0, 240, 255, 0.16), rgba(168, 85, 247, 0.14));
+      background: linear-gradient(90deg, rgba(0, 240, 255, 0.18), rgba(168, 85, 247, 0.16));
       color: var(--neon-cyan);
-      border-color: rgba(0, 240, 255, 0.4);
-      box-shadow: 0 0 18px rgba(0, 240, 255, 0.12);
+      border-color: rgba(0, 240, 255, 0.45);
     }
 
     .sidebar-footer {
       margin-top: auto;
-      padding-top: 1rem;
+      padding-top: 0.9rem;
       border-top: 1px solid rgba(255, 255, 255, 0.08);
       display: flex;
       flex-direction: column;
       gap: 0.5rem;
     }
 
-    /* Main Content */
-    .admin-main { padding: 2rem 4%; max-width: 1020px; width: 100%; }
+    /* Main Workspace */
+    .admin-main { padding: 1.8rem 4%; max-width: 1000px; width: 100%; }
 
     .topbar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 1rem;
-      margin-bottom: 1.5rem;
+      gap: 0.8rem;
+      margin-bottom: 1.4rem;
     }
 
-    .topbar h2 { font-size: 1.65rem; font-weight: 700; color: #fff; }
+    .topbar h2 { font-size: 1.55rem; font-weight: 700; }
 
     .status-pill {
       display: inline-flex;
       align-items: center;
       gap: 0.45rem;
-      font-size: 0.82rem;
-      font-weight: 600;
+      font-size: 0.8rem;
+      font-weight: 700;
       color: var(--neon-green);
       background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.35);
+      border: 1px solid rgba(16, 185, 129, 0.4);
       padding: 0.35rem 0.85rem;
       border-radius: 999px;
     }
@@ -176,53 +169,45 @@
       height: 8px;
       border-radius: 50%;
       background: var(--neon-green);
-      box-shadow: 0 0 10px var(--neon-green);
+      box-shadow: 0 0 8px var(--neon-green);
     }
 
     .neon-card {
-      background: rgba(13, 19, 36, 0.88);
-      border: 1px solid var(--border-glow);
+      background: rgba(12, 18, 34, 0.9);
+      border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 1.6rem;
-      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.4);
-      backdrop-filter: blur(10px);
+      padding: 1.5rem;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
     }
 
     .form-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 1.15rem;
+      gap: 1.1rem;
     }
 
     .form-group {
       display: flex;
       flex-direction: column;
       gap: 0.45rem;
-      margin-bottom: 1.15rem;
+      margin-bottom: 1rem;
     }
 
     .form-group.full { grid-column: 1 / -1; }
-
-    .form-group label {
-      font-size: 0.86rem;
-      font-weight: 600;
-      color: #cbd5e1;
-      letter-spacing: 0.2px;
-    }
+    .form-group label { font-size: 0.85rem; font-weight: 600; color: #cbd5e1; }
 
     .form-group input[type="text"],
     .form-group input[type="url"],
     .form-group textarea,
     .form-group select {
       width: 100%;
-      padding: 0.78rem 0.95rem;
+      padding: 0.75rem 0.9rem;
       border-radius: 10px;
       border: 1px solid #26324d;
       background: var(--bg-input);
       color: #fff;
-      font-size: 0.94rem;
+      font-size: 0.92rem;
       outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
     }
 
     .form-group input:focus,
@@ -236,119 +221,95 @@
     .chip-group { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 
     .pill, .chip {
-      padding: 0.48rem 0.92rem;
+      padding: 0.46rem 0.9rem;
       border-radius: 10px;
       border: 1px solid #26324d;
       background: var(--bg-input);
       color: var(--text-muted);
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: 0.2s;
     }
-
-    .pill:hover, .chip:hover { border-color: var(--neon-blue); color: #fff; }
 
     .pill.active, .chip.active {
       background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
-      color: #050814;
+      color: #050811;
       border-color: transparent;
       font-weight: 700;
-      box-shadow: 0 0 16px rgba(0, 240, 255, 0.35);
+      box-shadow: 0 0 15px rgba(0, 240, 255, 0.35);
     }
 
-    /* Software Checkboxes */
     .soft-check {
       display: inline-flex;
       align-items: center;
       gap: 0.45rem;
-      padding: 0.48rem 0.85rem;
+      padding: 0.46rem 0.85rem;
       border-radius: 10px;
       background: var(--bg-input);
       border: 1px solid #26324d;
       cursor: pointer;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       color: #cbd5e1;
       user-select: none;
     }
 
     .soft-check input { accent-color: var(--neon-cyan); width: 15px; height: 15px; }
 
-    /* Upload Boxes + Live Preview + Cut Button */
+    /* Upload Boxes + Cut Button */
     .upload-box {
       border: 1.5px dashed rgba(56, 189, 248, 0.4);
       border-radius: 12px;
-      padding: 1rem;
-      background: rgba(8, 13, 26, 0.75);
-      transition: border-color 0.2s;
+      padding: 0.95rem;
+      background: rgba(7, 11, 22, 0.8);
     }
-
-    .upload-box:hover { border-color: var(--neon-cyan); }
 
     .upload-box input[type="file"] {
       width: 100%;
       color: var(--text-muted);
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       cursor: pointer;
     }
 
     .preview-strip {
-      margin-top: 0.85rem;
-      padding: 0.75rem;
+      margin-top: 0.8rem;
+      padding: 0.7rem;
       border-radius: 10px;
-      background: rgba(0, 240, 255, 0.06);
-      border: 1px solid rgba(0, 240, 255, 0.28);
+      background: rgba(0, 240, 255, 0.07);
+      border: 1px solid rgba(0, 240, 255, 0.3);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0.75rem;
+      gap: 0.7rem;
     }
 
     .preview-left {
       display: flex;
       align-items: center;
-      gap: 0.75rem;
+      gap: 0.7rem;
       min-width: 0;
       flex: 1;
     }
 
     .preview-thumb-img {
-      width: 76px;
-      height: 48px;
+      width: 72px;
+      height: 46px;
       object-fit: cover;
       border-radius: 8px;
-      border: 1px solid rgba(0, 240, 255, 0.45);
-      background: #020617;
+      border: 1px solid var(--neon-cyan);
       flex-shrink: 0;
     }
 
-    .preview-meta {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 0;
-    }
-
-    .preview-meta strong {
-      font-size: 0.86rem;
-      color: #fff;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .preview-meta span {
-      font-size: 0.76rem;
-      color: var(--neon-green);
-      font-weight: 600;
-    }
+    .preview-meta { display: flex; flex-direction: column; min-width: 0; }
+    .preview-meta strong { font-size: 0.85rem; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .preview-meta span { font-size: 0.75rem; color: var(--neon-green); font-weight: 600; }
 
     .cut-btn {
       width: 30px;
       height: 30px;
       border-radius: 8px;
-      border: 1px solid rgba(244, 63, 94, 0.5);
-      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.55);
+      background: rgba(244, 63, 94, 0.16);
       color: #fda4af;
       font-size: 0.95rem;
       font-weight: 700;
@@ -357,14 +318,9 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      transition: all 0.2s;
     }
 
-    .cut-btn:hover {
-      background: var(--neon-red);
-      color: #fff;
-      box-shadow: 0 0 12px rgba(244, 63, 94, 0.45);
-    }
+    .cut-btn:hover { background: var(--neon-red); color: #fff; }
 
     /* Buttons */
     .btn {
@@ -372,32 +328,22 @@
       align-items: center;
       justify-content: center;
       gap: 0.45rem;
-      padding: 0.75rem 1.35rem;
+      padding: 0.75rem 1.3rem;
       border-radius: 10px;
       font-weight: 700;
       font-size: 0.92rem;
       cursor: pointer;
       border: none;
       text-decoration: none;
-      transition: transform 0.15s ease, box-shadow 0.2s ease;
     }
-
-    .btn:active { transform: scale(0.98); }
 
     .btn-neon {
       background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
-      color: #050814;
-      box-shadow: 0 0 22px rgba(0, 240, 255, 0.3);
+      color: #050811;
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
     }
 
-    .btn-neon:hover { box-shadow: 0 0 30px rgba(168, 85, 247, 0.45); }
-
-    .btn-outline {
-      background: transparent;
-      color: #e2e8f0;
-      border: 1px solid #334155;
-    }
-
+    .btn-outline { background: transparent; color: #e2e8f0; border: 1px solid #334155; }
     .btn-outline:hover { border-color: var(--neon-cyan); color: var(--neon-cyan); }
     .btn-sm { padding: 0.45rem 0.85rem; font-size: 0.82rem; border-radius: 8px; }
 
@@ -409,16 +355,15 @@
       gap: 1rem;
       padding: 1rem;
       border-radius: 12px;
-      background: rgba(8, 13, 26, 0.85);
-      border: 1px solid rgba(56, 189, 248, 0.16);
+      background: rgba(7, 11, 22, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.18);
       margin-bottom: 0.75rem;
       flex-wrap: wrap;
     }
 
-    .admin-list-item strong { font-size: 1rem; color: #fff; }
     .card-meta { font-size: 0.82rem; color: var(--text-muted); margin-top: 3px; }
     .admin-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-    .muted { color: var(--text-muted); font-size: 0.92rem; }
+    .muted { color: var(--text-muted); font-size: 0.9rem; }
 
     /* Settings */
     .setting-row {
@@ -427,33 +372,32 @@
       justify-content: space-between;
       padding: 1rem;
       border-radius: 12px;
-      background: rgba(8, 13, 26, 0.85);
-      border: 1px solid rgba(56, 189, 248, 0.16);
-      margin-bottom: 0.85rem;
+      background: rgba(7, 11, 22, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      margin-bottom: 0.8rem;
       gap: 1rem;
     }
 
-    .setting-row h4 { font-size: 0.95rem; color: #fff; margin-bottom: 2px; }
+    .setting-row h4 { font-size: 0.94rem; margin-bottom: 2px; }
     .setting-row p { font-size: 0.8rem; color: var(--text-muted); }
     .setting-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--neon-cyan); cursor: pointer; }
 
     /* Toast */
     .toast {
       position: fixed;
-      bottom: 24px;
-      right: 24px;
+      bottom: 22px;
+      right: 22px;
       background: #0f172a;
       color: #fff;
       border: 1px solid var(--neon-cyan);
       padding: 0.8rem 1.2rem;
       border-radius: 12px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
-      box-shadow: 0 0 25px rgba(0, 240, 255, 0.25);
       opacity: 0;
-      transform: translateY(15px);
+      transform: translateY(14px);
       pointer-events: none;
-      transition: all 0.25s ease;
+      transition: 0.25s;
       z-index: 999;
       max-width: 90vw;
     }
@@ -467,15 +411,13 @@
         position: relative;
         flex-direction: row;
         flex-wrap: wrap;
-        align-items: center;
         padding: 1rem;
-        gap: 0.45rem;
       }
-      .brand-box { width: 100%; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 0.75rem; margin-bottom: 0.4rem; }
-      .nav-btn { width: auto; padding: 0.55rem 0.85rem; font-size: 0.84rem; }
-      .sidebar-footer { width: 100%; flex-direction: row; margin-top: 0.5rem; padding-top: 0.75rem; }
+      .brand-box { width: 100%; margin-bottom: 0.4rem; padding-bottom: 0.7rem; }
+      .nav-btn { width: auto; padding: 0.55rem 0.8rem; font-size: 0.83rem; }
+      .sidebar-footer { width: 100%; flex-direction: row; margin-top: 0.4rem; padding-top: 0.7rem; }
       .form-grid { grid-template-columns: 1fr; }
-      .admin-main { padding: 1.25rem 4% 3rem; }
+      .admin-main { padding: 1.2rem 4% 3rem; }
     }
   </style>
 </head>
@@ -484,12 +426,12 @@
   <!-- Lock Screen -->
   <div id="admin-lock-screen" class="lock-wrapper">
     <div class="lock-card">
-      <div class="lock-icon">🛡️</div>
+      <div style="font-size: 2.6rem;">🛡️</div>
       <h2>Admin Access Only</h2>
       <p id="admin-lock-message">Is panel ko kholne ke liye apne Admin account se login karein.</p>
-      <div style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;">
+      <div style="display: flex; gap: 0.7rem; justify-content: center;">
         <a href="login.html" class="btn btn-neon">Login Karo</a>
-        <a href="index.html" class="btn btn-outline">Home Par Jao</a>
+        <a href="index.html" class="btn btn-outline">Home</a>
       </div>
     </div>
   </div>
@@ -499,7 +441,7 @@
     <aside class="admin-sidebar">
       <a href="index.html" class="brand-box">
         <h1>ANSH HOST</h1>
-        <span>Admin Control</span>
+        <span class="version-tag">v2.0 LIVE</span>
       </a>
 
       <button type="button" class="nav-btn active" data-admin-tab="upload">⚡ Upload Mod / Plugin</button>
@@ -516,10 +458,10 @@
     <main class="admin-main">
       <div class="topbar">
         <h2 id="admin-page-title">Resource Management &amp; Controls</h2>
-        <div class="status-pill"><span class="status-dot"></span> Admin Active</div>
+        <div class="status-pill"><span class="status-dot"></span> Admin Active (v2.0)</div>
       </div>
 
-      <!-- TAB 1: UPLOAD RESOURCE -->
+      <!-- TAB 1: UPLOAD -->
       <section id="tab-upload" class="admin-tab-panel neon-card">
         <form id="admin-upload-form">
           <div class="form-grid">
@@ -546,7 +488,7 @@
 
             <div class="form-group full">
               <label for="resource-description">Description</label>
-              <textarea id="resource-description" rows="3" placeholder="Is mod ya plugin ke features aur details likho..." required></textarea>
+              <textarea id="resource-description" rows="3" placeholder="Features aur details likho..." required></textarea>
             </div>
 
             <div class="form-group">
@@ -555,21 +497,21 @@
             </div>
 
             <div class="form-group">
-              <label for="resource-download-url">Direct Download Link (Recommended)</label>
-              <input type="url" id="resource-download-url" placeholder="https://mediafire.com/... ya direct .jar link" />
+              <label for="resource-download-url">Direct Download Link (MediaFire / GitHub Link)</label>
+              <input type="url" id="resource-download-url" placeholder="https://..." />
             </div>
 
-            <!-- Mod / Plugin File Upload + Cut Button -->
+            <!-- Mod File + Cut Button -->
             <div class="form-group">
               <label for="resource-file">Upload Mod / Plugin File (.jar / .zip)</label>
               <div class="upload-box">
                 <input type="file" id="resource-file" accept=".jar,.zip,.mcpack,.mcaddon" />
                 <div id="mod-file-preview" class="preview-strip hidden">
                   <div class="preview-left">
-                    <div style="font-size: 1.5rem;">📦</div>
+                    <div style="font-size: 1.4rem;">📦</div>
                     <div class="preview-meta">
-                      <strong id="mod-file-name">No file selected</strong>
-                      <span id="mod-file-size">Ready to upload</span>
+                      <strong id="mod-file-name">File</strong>
+                      <span id="mod-file-size">Ready ✓</span>
                     </div>
                   </div>
                   <button type="button" id="clear-mod-file" class="cut-btn" title="Remove file">✕</button>
@@ -577,16 +519,16 @@
               </div>
             </div>
 
-            <!-- Thumbnail Upload + Cut Button -->
+            <!-- Thumbnail + Cut Button -->
             <div class="form-group">
               <label for="resource-thumbnail">Upload Thumbnail Image</label>
               <div class="upload-box">
                 <input type="file" id="resource-thumbnail" accept="image/*" />
                 <div id="thumb-file-preview" class="preview-strip hidden">
                   <div class="preview-left">
-                    <img id="thumb-preview-img" class="preview-thumb-img" src="" alt="Thumbnail Preview" />
+                    <img id="thumb-preview-img" class="preview-thumb-img" src="" alt="Preview" />
                     <div class="preview-meta">
-                      <strong id="thumb-file-name">No thumbnail selected</strong>
+                      <strong id="thumb-file-name">Image</strong>
                       <span>Thumbnail Ready ✓</span>
                     </div>
                   </div>
@@ -627,44 +569,41 @@
 
       <!-- TAB 2: MY UPLOADS -->
       <section id="tab-uploads" class="admin-tab-panel neon-card hidden">
-        <div id="admin-uploads-list" class="muted">Loading uploaded mods &amp; plugins...</div>
+        <div id="admin-uploads-list" class="muted">Loading uploads...</div>
       </section>
 
-      <!-- TAB 3: USERS MANAGEMENT -->
+      <!-- TAB 3: USERS -->
       <section id="tab-users" class="admin-tab-panel neon-card hidden">
         <p class="muted" style="margin-bottom: 1rem;">
-          Yahan se aap kisi bhi user ko <strong>Paid / Free</strong> bana sakte hain ya <strong>Ban / Unban</strong> kar sakte hain.
+          Kisi bhi user ko <strong>Paid / Free</strong> banayein ya <strong>Ban / Unban</strong> karein.
         </p>
         <div id="admin-users-list" class="muted">Loading users...</div>
       </section>
 
-      <!-- TAB 4: SITE SETTINGS -->
+      <!-- TAB 4: SETTINGS -->
       <section id="tab-settings" class="admin-tab-panel neon-card hidden">
         <form id="admin-settings-form">
           <div class="setting-row">
             <div>
               <h4>Allow New Signups</h4>
-              <p>Naye users ko account banane ki permission dein.</p>
+              <p>Naye users ko account banane dein.</p>
             </div>
             <input type="checkbox" id="setting-allow-signups" />
           </div>
-
           <div class="setting-row">
             <div>
               <h4>Maintenance Mode</h4>
-              <p>On karne par normal users ko site par maintenance screen dikhegi.</p>
+              <p>Normal users ko maintenance screen dikhegi.</p>
             </div>
             <input type="checkbox" id="setting-maintenance-mode" />
           </div>
-
           <div class="setting-row">
             <div>
               <h4>Auto-Lock Paid Resources</h4>
-              <p>Paid mods/plugins sirf Paid users aur Admin hi download kar payenge.</p>
+              <p>Paid mods sirf Paid users aur Admin download kar payenge.</p>
             </div>
             <input type="checkbox" id="setting-auto-lock-paid" />
           </div>
-
           <button type="submit" class="btn btn-neon">💾 Save Site Settings</button>
         </form>
       </section>
@@ -673,7 +612,6 @@
 
   <div id="toast" class="toast"></div>
 
-  <!-- Live Preview, Cut Button, & Smart Mod/Plugin Switcher -->
   <script>
     const modInput = document.getElementById("resource-file");
     const modPreview = document.getElementById("mod-file-preview");
@@ -692,40 +630,16 @@
     const softwareContainer = document.getElementById("admin-software-checks");
     const softwareLabel = document.getElementById("software-label");
 
-    const MOD_CATEGORIES = [
-      "Optimization",
-      "World Generation",
-      "Combat & PvP",
-      "Tech & Automation",
-      "Utility",
-      "Magic & RPG"
-    ];
-
-    const PLUGIN_CATEGORIES = [
-      "SMP",
-      "Economy",
-      "PvP",
-      "Admin & Moderation",
-      "Minigames",
-      "Optimization",
-      "Utility"
-    ];
-
+    const MOD_CATEGORIES = ["Optimization", "World Generation", "Combat & PvP", "Tech & Automation", "Utility", "Magic & RPG"];
+    const PLUGIN_CATEGORIES = ["SMP", "Economy", "PvP", "Admin & Moderation", "Minigames", "Optimization", "Utility"];
     const MOD_LOADERS = ["Fabric", "Forge", "NeoForge", "Quilt"];
     const PLUGIN_SOFTWARE = ["Paper", "Purpur", "Spigot", "Bukkit", "Velocity", "BungeeCord"];
 
     function updateTypeOptions(type) {
       const cats = type === "plugin" ? PLUGIN_CATEGORIES : MOD_CATEGORIES;
       const loaders = type === "plugin" ? PLUGIN_SOFTWARE : MOD_LOADERS;
-
-      if (softwareLabel) {
-        softwareLabel.textContent = type === "plugin" ? "Supported Server Software" : "Supported Mod Loaders";
-      }
-
-      if (categorySelect) {
-        categorySelect.innerHTML = cats.map((c) => `<option value="${c}">${c}</option>`).join("");
-      }
-
+      if (softwareLabel) softwareLabel.textContent = type === "plugin" ? "Supported Server Software" : "Supported Mod Loaders";
+      if (categorySelect) categorySelect.innerHTML = cats.map((c) => `<option value="${c}">${c}</option>`).join("");
       if (softwareContainer) {
         softwareContainer.innerHTML = loaders
           .map((s) => `<label class="soft-check"><input type="checkbox" value="${s}" /> ${s}</label>`)
@@ -736,21 +650,13 @@
     updateTypeOptions("mod");
 
     document.querySelectorAll("#upload-type-toggle .pill").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const val = (btn.dataset.value || "mod").toLowerCase();
-        updateTypeOptions(val);
-      });
+      btn.addEventListener("click", () => updateTypeOptions((btn.dataset.value || "mod").toLowerCase()));
     });
 
     modInput?.addEventListener("change", () => {
       const file = modInput.files?.[0];
-      if (!file) {
-        modPreview.classList.add("hidden");
-        return;
-      }
-      const sizeText = file.size >= 1048576
-        ? (file.size / 1048576).toFixed(2) + " MB"
-        : (file.size / 1024).toFixed(1) + " KB";
+      if (!file) { modPreview.classList.add("hidden"); return; }
+      const sizeText = file.size >= 1048576 ? (file.size / 1048576).toFixed(2) + " MB" : (file.size / 1024).toFixed(1) + " KB";
       modFileName.textContent = file.name;
       modFileSize.textContent = `Selected (${sizeText}) • Ready ✓`;
       modPreview.classList.remove("hidden");
@@ -763,10 +669,7 @@
 
     thumbInput?.addEventListener("change", () => {
       const file = thumbInput.files?.[0];
-      if (!file) {
-        thumbPreview.classList.add("hidden");
-        return;
-      }
+      if (!file) { thumbPreview.classList.add("hidden"); return; }
       thumbFileName.textContent = file.name;
       const reader = new FileReader();
       reader.onload = (e) => {
