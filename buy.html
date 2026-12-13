@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buy Paid Plan — Ansh Host</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    :root {
+      --bg-dark: #07080d;
+      --card-bg: #11131d;
+      --red-main: #ef4444;
+      --red-bright: #ff2e4c;
+      --red-glow: rgba(239, 68, 68, 0.28);
+      --border: rgba(255, 255, 255, 0.08);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --discord-green: #248046;
+      --discord-green-hover: #1a6334;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background:
+        radial-gradient(circle at top center, rgba(239, 68, 68, 0.14), transparent 45%),
+        var(--bg-dark);
+      color: var(--text-main);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+
+    /* Top Navbar */
+    .top-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 5%;
+      background: rgba(10, 12, 20, 0.92);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(10px);
+      flex-wrap: wrap;
+      gap: 0.8rem;
+    }
+
+    .brand {
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: 0.8px;
+      color: #fff;
+    }
+
+    .brand span { color: var(--red-bright); }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 600;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active { color: #fff; }
+
+    .nav-links a.active {
+      color: var(--red-bright);
+      border-bottom: 2px solid var(--red-bright);
+      padding-bottom: 3px;
+    }
+
+    /* Hero */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 2.5rem 5% 4rem;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .badge-red {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #fecaca;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      padding: 0.32rem 0.9rem;
+      border-radius: 999px;
+      margin-bottom: 0.9rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.8rem, 4vw, 2.7rem);
+      font-weight: 800;
+      margin-bottom: 0.6rem;
+    }
+
+    .hero h1 span { color: var(--red-bright); }
+
+    .hero p {
+      color: var(--text-muted);
+      max-width: 620px;
+      margin: 0 auto;
+      font-size: 0.96rem;
+      line-height: 1.6;
+    }
+
+    /* Plans Grid */
+    .plans-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      gap: 1.15rem;
+      margin-bottom: 3.5rem;
+    }
+
+    .plan-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(239, 68, 68, 0.24);
+      border-radius: 16px;
+      padding: 1.4rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .plan-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--red-bright);
+      box-shadow: 0 10px 30px var(--red-glow);
+    }
+
+    .plan-card.popular {
+      border: 1.5px solid var(--red-bright);
+      background: linear-gradient(180deg, rgba(239, 68, 68, 0.12), var(--card-bg) 55%);
+    }
+
+    .tag-pill {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      background: var(--red-bright);
+      color: #fff;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .plan-duration {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 0.35rem;
+    }
+
+    .plan-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+
+    .plan-price {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 1rem;
+    }
+
+    .plan-price span {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #fca5a5;
+    }
+
+    .plan-perks {
+      list-style: none;
+      margin-bottom: 1.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      font-size: 0.84rem;
+      color: #cbd5e1;
+    }
+
+    .plan-perks li::before {
+      content: "✓ ";
+      color: var(--red-bright);
+      font-weight: 800;
+    }
+
+    .btn-buy {
+      width: 100%;
+      padding: 0.72rem 1rem;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      color: #fff;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: filter 0.2s, transform 0.15s;
+    }
+
+    .btn-buy:hover { filter: brightness(1.12); }
+    .btn-buy:active { transform: scale(0.98); }
+
+    /* Discord Card */
+    .discord-section {
+      max-width: 460px;
+      margin: 0 auto;
+    }
+
+    .discord-card {
+      background: #1e1f22;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    .discord-banner {
+      height: 86px;
+      background: linear-gradient(90deg, #00b4ff, #5ce1ff);
+    }
+
+    .discord-body {
+      padding: 0 1.25rem 1.25rem;
+      position: relative;
+    }
+
+    .discord-avatar {
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
+      border: 5px solid #1e1f22;
+      background: #0ea5e9;
+      margin-top: -36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    .discord-title {
+      margin-top: 0.65rem;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #f2f3f5;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .discord-stats {
+      margin-top: 0.35rem;
+      font-size: 0.88rem;
+      color: #b5bac1;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .dot-online {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #23a55a;
+      margin-right: 5px;
+    }
+
+    .discord-est {
+      margin-top: 0.25rem;
+      font-size: 0.84rem;
+      color: #949ba4;
+      margin-bottom: 1.1rem;
+    }
+
+    .btn-discord-go {
+      display: block;
+      width: 100%;
+      text-align: center;
+      padding: 0.78rem;
+      border-radius: 8px;
+      background: var(--discord-green);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.95rem;
+      transition: background 0.2s;
+    }
+
+    .btn-discord-go:hover { background: var(--discord-green-hover); }
+
+    /* Payment QR Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 200;
+      backdrop-filter: blur(5px);
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal-box {
+      background: #121521;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      border-radius: 18px;
+      max-width: 410px;
+      width: 100%;
+      padding: 1.5rem;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 0 35px rgba(239, 68, 68, 0.22);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .modal-box h3 { font-size: 1.25rem; margin-bottom: 0.3rem; }
+    .modal-plan-info { color: #fca5a5; font-weight: 700; font-size: 1rem; margin-bottom: 1rem; }
+
+    .qr-frame {
+      background: #fff;
+      padding: 12px;
+      border-radius: 14px;
+      display: inline-block;
+      margin-bottom: 1rem;
+    }
+
+    .qr-frame img {
+      width: 210px;
+      height: 210px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .pay-steps {
+      text-align: left;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      background: rgba(239, 68, 68, 0.08);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      border-radius: 10px;
+      padding: 0.9rem;
+      margin-bottom: 1rem;
+      line-height: 1.6;
+    }
+
+    .pay-steps strong { color: #fff; }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <header class="top-nav">
+    <a href="index.html" class="brand">ANSH <span>HOST</span></a>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="mods.html">Mods</a>
+      <a href="plugins.html">Plugins</a>
+      <a href="buy.html" class="active">Buy</a>
+      <a href="https://discord.gg/nk9NZqWNk2" target="_blank" rel="noopener">Discord</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="badge-red">🔥 Red VIP Membership</span>
+      <h1>Unlock All <span>Paid Mods &amp; Plugins</span></h1>
+      <p>
+        Apna plan chuno, QR scan karke payment karo, phir hamare <strong>Discord server</strong> ke <strong>#general</strong> mein jaakar <strong>Ticket</strong> banao aur payment proof bhej do — verify hote hi aapko turant Paid Access mil jayega!
+      </p>
+    </section>
+
+    <!-- Pricing Plans -->
+    <section id="plans-grid" class="plans-grid"></section>
+
+    <!-- Discord Server Card -->
+    <section class="discord-section">
+      <div class="discord-card">
+        <div class="discord-banner"></div>
+        <div class="discord-body">
+          <div class="discord-avatar">AT</div>
+          <div class="discord-title">Ansh TY <span>🏠</span></div>
+          <div class="discord-stats">
+            <span><span class="dot-online"></span>19 Online</span>
+            <span>32 Members</span>
+          </div>
+          <div class="discord-est">Est. Sep 2026</div>
+          <a href="https://discord.gg/nk9NZqWNk2" target="_blank" rel="noopener" class="btn-discord-go">
+            Go to Server
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- QR Payment Popup -->
+  <div id="pay-modal" class="modal-overlay">
+    <div class="modal-box">
+      <button type="button" id="close-modal" class="modal-close">✕</button>
+      <h3>Scan &amp; Pay via UPI</h3>
+      <div id="modal-plan-info" class="modal-plan-info">30 Days — ₹150</div>
+
+      <div class="qr-frame">
+        <img src="qr.png" alt="Scan UPI QR Code" />
+      </div>
+
+      <div class="pay-steps">
+        <strong>Payment ke baad kya karein:</strong><br />
+        1. Kisi bhi UPI app se QR scan karke payment karo.<br />
+        2. Hamare <strong>Discord Server</strong> mein jao.<br />
+        3. <strong>#general</strong> channel mein jaakar <strong>Ticket</strong> banao.<br />
+        4. Ticket mein apna <strong>Payment Proof (Screenshot)</strong> aur <strong>Site Email</strong> bhej do — verify hote hi aapko <strong>Paid Access</strong> mil jayega!
+      </div>
+
+      <a href="https://discord.gg/nk9NZqWNk2" target="_blank" rel="noopener" class="btn-discord-go">
+        Discord Par Ticket Banao
+      </a>
+    </div>
+  </div>
+
+  <script>
+    const PLANS = [
+      { days: "7 Days", label: "Starter Trial", price: 50 },
+      { days: "30 Days", label: "1 Month Access", price: 150, tag: "Popular" },
+      { days: "60 Days", label: "2 Months Access", price: 200 },
+      { days: "90 Days", label: "3 Months Access", price: 250 },
+      { days: "120 Days", label: "4 Months Access", price: 300 },
+      { days: "150 Days", label: "5 Months Access", price: 350 },
+      { days: "180 Days", label: "6 Months Access", price: 400 },
+      { days: "210 Days", label: "7 Months Access", price: 450 },
+      { days: "240 Days", label: "8 Months Access", price: 500 },
+      { days: "270 Days", label: "9 Months Access", price: 550 },
+      { days: "300 Days", label: "10 Months Access", price: 600 },
+      { days: "330 Days", label: "11 Months Access", price: 650 },
+      { days: "365 Days (1 Year)", label: "Full Year VIP", price: 700, tag: "Best Value" }
+    ];
+
+    const grid = document.getElementById("plans-grid");
+    const modal = document.getElementById("pay-modal");
+    const modalInfo = document.getElementById("modal-plan-info");
+    const closeBtn = document.getElementById("close-modal");
+
+    grid.innerHTML = PLANS.map((p) => `
+      <div class="plan-card ${p.tag ? "popular" : ""}">
+        ${p.tag ? `<span class="tag-pill">${p.tag}</span>` : ""}
+        <div>
+          <div class="plan-duration">${p.days}</div>
+          <div class="plan-sub">${p.label}</div>
+          <div class="plan-price">₹${p.price} <span>/ one-time</span></div>
+          <ul class="plan-perks">
+            <li>All Paid Mods &amp; Plugins Unlocked</li>
+            <li>Direct High-Speed Downloads</li>
+            <li>Priority Discord Support</li>
+          </ul>
+        </div>
+        <button type="button" class="btn-buy" onclick="openPayModal('${p.days}', ${p.price})">
+          Buy Now — ₹${p.price}
+        </button>
+      </div>
+    `).join("");
+
+    window.openPayModal = function(days, price) {
+      modalInfo.textContent = `${days} — ₹${price}`;
+      modal.classList.add("open");
+    };
+
+    closeBtn.addEventListener("click", () => modal.classList.remove("open"));
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) modal.classList.remove("open");
+    });
+  </script>
+</body>
+</html>
