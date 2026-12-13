@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ansh Host — Minecraft Mods &amp; Plugins</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-page="home">
+
+  <header class="navbar">
+    <a href="index.html" class="nav-brand">
+      <div class="brand-icon"></div>
+      <div class="brand-text">
+        <h1>ANSH HOST</h1>
+        <span>Mods &amp; Plugins</span>
+      </div>
+    </a>
+
+    <nav class="nav-links">
+      <a href="index.html" class="active">Home</a>
+      <a href="mods.html">Mods</a>
+      <a href="plugins.html">Plugins</a>
+    </nav>
+
+    <div id="nav-auth-actions" class="nav-auth">
+      <a href="login.html" class="btn btn-ghost">Login</a>
+      <a href="login.html?mode=signup" class="btn btn-gradient">Sign Up</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h2>Minecraft Mods &amp; Plugins Hosting</h2>
+      <p>Download Fabric, Forge, Paper, and Purpur mods &amp; plugins for Minecraft.</p>
+      <div class="hero-actions">
+        <a href="mods.html" class="btn btn-gradient">Browse Mods</a>
+        <a href="plugins.html" class="btn btn-outline">Browse Plugins</a>
+      </div>
+    </section>
+
+    <section class="catalog-section">
+      <div class="section-header">
+        <h3>Latest Resources</h3>
+        <div class="pill-group" id="home-filter-pills">
+          <button type="button" class="pill active" data-filter="all">All</button>
+          <button type="button" class="pill" data-filter="mod">Mods</button>
+          <button type="button" class="pill" data-filter="plugin">Plugins</button>
+          <button type="button" class="pill" data-filter="free">Free</button>
+          <button type="button" class="pill" data-filter="paid">Paid</button>
+        </div>
+      </div>
+
+      <div id="home-resources-grid" class="resources-grid">
+        <div class="empty-state">
+          <h4>Loading Resources...</h4>
+          <p>Fetching latest mods and plugins from Ansh Host.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    &copy; 2026 Ansh Host — Minecraft Mods &amp; Plugins Platform
+  </footer>
+
+  <div id="toast" class="toast"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
